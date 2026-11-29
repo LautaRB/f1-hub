@@ -1,0 +1,270 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getDriverStandings, type DriverStandingItem } from '../services/f1Api';
+
+const championship = await getDriverStandings();
+const standings = championship?.standings ?? [];
+
+const topThree = standings.slice(0, 3);
+const restOfGrid = standings.slice(3);
+const leader = topThree[0];
+
+function getPodiumOrderClass(position: number): string {
+  if (position === 1) return 'order-1 lg:order-2 lg:-mt-3';
+  if (position === 2) return 'order-2 lg:order-1';
+  return 'order-3 lg:order-3';
+}
+
+function getInitials(driver: DriverStandingItem): string {
+  return `${driver.givenName.charAt(0)}${driver.familyName.charAt(0)}`.toUpperCase();
+}
+---
+
+<Layout title="Campeonato de Pilotos — F1 Hub">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    {championship ? (
+      <>
+        <!-- Header + 3 KPIs -->
+        <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="border-l-2 border-f1-red pl-4 py-0.5">
+            <span class="text-xs font-mono uppercase tracking-widest text-ink-muted block mb-1">
+              Temporada {championship.season} · Clasificación General
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight text-ink">
+              Campeonato de Pilotos
+            </h1>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-surface border border-line rounded-xl px-4 py-2.5 min-w-28">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Rondas
+              </span>
+              <span class="text-lg sm:text-xl font-black font-mono text-ink">
+                {championship.round}/{championship.totalRounds}
+              </span>
+            </div>
+
+            <div class="bg-surface border border-line rounded-xl px-4 py-2.5 min-w-32">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Líder
+              </span>
+              <span class="text-lg sm:text-xl font-black uppercase text-ink truncate block">
+                {leader?.familyName ?? '—'}
+              </span>
+            </div>
+
+            <div class="bg-surface border border-line rounded-xl px-4 py-2.5 min-w-28">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Dif. Top 2
+              </span>
+              <span class="text-lg sm:text-xl font-black font-mono text-f1-red">
+                +{championship.leaderGap} <span class="text-xs font-semibold">PTS</span>
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Podio Top 3 -->
+        <section aria-label="Podio del campeonato" class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-end pt-2">
+          {topThree.map((driver) => (
+            <article
+              class:list={[
+                'relative bg-surface border border-line rounded-2xl overflow-hidden flex flex-col justify-between transition-colors',
+                driver.position === 1 ? 'min-h-56 ring-1 ring-f1-red/30' : 'min-h-52',
+                getPodiumOrderClass(driver.position),
+              ]}
+              style={`background-image: linear-gradient(125deg, transparent 45%, ${driver.teamColor}26 100%);`}
+            >
+              <!-- Bloque superior: Posición + Nombre + Foto recortada -->
+              <div class="relative flex items-stretch justify-between px-5 pt-5 gap-3 flex-1">
+                <div class="flex flex-col justify-between pb-4 z-10 min-w-0">
+                  <div class="flex items-start gap-3">
+                    <div class="flex flex-col items-start gap-1.5">
+                      <span
+                        class="text-4xl sm:text-5xl font-black leading-none tracking-tighter select-none"
+                        style={`color: transparent; -webkit-text-stroke: 1.5px ${driver.teamColor};`}
+                      >
+                        P{driver.position}
+                      </span>
+                      {driver.flagUrl && (
+                        <img
+                          src={driver.flagUrl}
+                          alt={driver.nationality}
+                          width="22"
+                          height="15"
+                          class="rounded-xs border border-line/60 object-cover"
+                        />
+                      )}
+                    </div>
+
+                    <div class="min-w-0 pt-0.5">
+                      <span class="block text-sm text-ink-muted leading-tight truncate">
+                        {driver.givenName}
+                      </span>
+                      <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight text-ink leading-tight truncate">
+                        {driver.familyName}
+                      </h2>
+                      <p class="text-xs text-ink-muted mt-0.5 truncate">
+                        {driver.constructorName}
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Métricas del piloto -->
+                  <div class="grid grid-cols-3 gap-3 mt-5 pt-3 border-t border-line/70">
+                    <div>
+                      <span class="block text-lg sm:text-xl font-black font-mono text-ink leading-none">
+                        {driver.points}
+                      </span>
+                      <span class="text-[10px] font-mono uppercase text-ink-muted">Puntos</span>
+                    </div>
+
+                    <div>
+                      <span class="block text-lg sm:text-xl font-black font-mono text-ink leading-none">
+                        {driver.wins}
+                      </span>
+                      <span class="text-[10px] font-mono uppercase text-ink-muted">Victorias</span>
+                    </div>
+
+                    <div>
+                      <span
+                        class:list={[
+                          'block text-sm sm:text-base font-bold font-mono leading-tight pt-0.5',
+                          driver.position === 1 ? 'text-f1-cyan' : 'text-ink-muted',
+                        ]}
+                      >
+                        {driver.position === 1 ? 'Líder' : `${driver.gapToLeader}`}
+                      </span>
+                      <span class="text-[10px] font-mono uppercase text-ink-muted">
+                        {driver.position === 1 ? 'Posición' : 'Dif. PTS'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Foto recortada del piloto -->
+                <div class="relative w-28 sm:w-32 shrink-0 flex items-end justify-end self-end">
+                  {driver.headshotUrl ? (
+                    <img
+                      src={driver.headshotUrl}
+                      alt={driver.fullName}
+                      loading="eager"
+                      class="w-full h-44 object-contain object-bottom drop-shadow-md select-none pointer-events-none"
+                    />
+                  ) : (
+                    <div
+                      class="w-24 h-24 mb-4 rounded-xl bg-muted border border-line flex items-center justify-center font-mono text-2xl font-black text-ink-muted"
+                    >
+                      {getInitials(driver)}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <!-- Franja inferior con color de la escudería -->
+              <div class="h-1.5 w-full" style={`background-color: ${driver.teamColor};`} />
+            </article>
+          ))}
+        </section>
+
+        <!-- Tabla de posiciones desde P4 -->
+        {restOfGrid.length > 0 && (
+          <section class="bg-surface border border-line rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-line bg-muted/40 text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+                    <th class="py-3.5 pl-5 pr-3 w-16">Pos</th>
+                    <th class="py-3.5 px-3">Piloto</th>
+                    <th class="py-3.5 px-3">Escudería</th>
+                    <th class="py-3.5 px-3 text-center">Victorias</th>
+                    <th class="py-3.5 px-3 text-right">Diferencia</th>
+                    <th class="py-3.5 pl-3 pr-5 text-right w-56">Puntos</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-line text-sm">
+                  {restOfGrid.map((driver) => (
+                    <tr class="hover:bg-muted/40 transition-colors">
+                      <!-- Posición -->
+                      <td class="py-3.5 pl-5 pr-3 font-mono font-bold text-ink-muted">
+                        {driver.position}
+                      </td>
+
+                      <!-- Barra de equipo + Bandera + Piloto -->
+                      <td class="py-3.5 px-3">
+                        <div class="flex items-center gap-3">
+                          <span
+                            class="w-1 h-6 rounded-full shrink-0"
+                            style={`background-color: ${driver.teamColor};`}
+                          />
+                          {driver.flagUrl && (
+                            <img
+                              src={driver.flagUrl}
+                              alt={driver.nationality}
+                              width="22"
+                              height="15"
+                              loading="lazy"
+                              class="rounded-xs border border-line/60 shrink-0 object-cover"
+                            />
+                          )}
+                          <div class="flex items-baseline gap-2 min-w-0">
+                            <span class="text-ink-muted font-normal hidden sm:inline">
+                              {driver.givenName}
+                            </span>
+                            <span class="font-bold text-ink truncate">
+                              {driver.familyName}
+                            </span>
+                            <span class="text-[11px] font-mono text-ink-muted/80 hidden md:inline">
+                              {driver.code}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      <!-- Escudería -->
+                      <td class="py-3.5 px-3 text-ink-muted">
+                        {driver.constructorName}
+                      </td>
+
+                      <!-- Victorias -->
+                      <td class="py-3.5 px-3 text-center font-mono text-ink">
+                        {driver.wins}
+                      </td>
+
+                      <!-- Diferencia -->
+                      <td class="py-3.5 px-3 text-right font-mono text-xs text-ink-muted whitespace-nowrap">
+                        {driver.gapToLeader} PTS
+                      </td>
+
+                      <!-- Barra proporcional + Puntos -->
+                      <td class="py-3.5 pl-3 pr-5">
+                        <div class="flex items-center justify-end gap-3">
+                          <div class="hidden sm:block w-24 h-1.5 rounded-full bg-muted overflow-hidden">
+                            <div
+                              class="h-full rounded-full bg-f1-cyan"
+                              style={`width: ${Math.max(driver.pointsPercent, driver.points > 0 ? 4 : 0)}%;`}
+                            />
+                          </div>
+                          <span class="font-mono font-bold text-ink w-16 text-right whitespace-nowrap">
+                            {driver.points} <span class="text-xs font-normal text-ink-muted">pts</span>
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+      </>
+    ) : (
+      <div class="bg-surface border border-line rounded-2xl p-8 text-center">
+        <p class="text-ink-muted font-mono text-sm">
+          No se pudo cargar la clasificación del campeonato en este momento.
+        </p>
+      </div>
+    )}
+  </main>
+</Layout>

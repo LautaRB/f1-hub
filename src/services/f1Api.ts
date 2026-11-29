@@ -1,6 +1,7 @@
 import type { NextRaceData, SessionSchedule, CircuitTelemetryConfig } from '../types/F1';
 import { getCircuitSpecs } from '../config/circuitData';
 import { getLatestCircuitSvg } from '../config/circuitSvgMap';
+import { getTeamColor, getFlagUrl } from '../config/f1Meta';
 import { getDynamicTrackMap } from './trackMapAPi';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -432,5 +433,175 @@ export async function getAllCircuits(): Promise<CircuitItem[]> {
   } catch (error) {
     console.error('Error obteniendo catálogo completo de circuitos:', error);
     return cachedAllCircuits?.data ?? [];
+  }
+}
+
+export interface DriverStandingItem {
+  position: number;
+  points: number;
+  wins: number;
+  gapToLeader: number;
+  pointsPercent: number;
+  driverId: string;
+  code: string;
+  permanentNumber: string;
+  givenName: string;
+  familyName: string;
+  fullName: string;
+  nationality: string;
+  flagUrl: string | null;
+  headshotUrl: string | null;
+  constructorId: string;
+  constructorName: string;
+  teamColor: string;
+}
+
+export interface DriverStandingsData {
+  season: string;
+  round: number;
+  totalRounds: number;
+  leaderGap: number;
+  standings: DriverStandingItem[];
+}
+
+interface JolpicaDriverStandingRaw {
+  position: string;
+  points: string;
+  wins: string;
+  Driver: {
+    driverId: string;
+    permanentNumber?: string;
+    code?: string;
+    givenName: string;
+    familyName: string;
+    nationality: string;
+  };
+  Constructors: Array<{
+    constructorId: string;
+    name: string;
+  }>;
+}
+
+interface OpenF1DriverRaw {
+  driver_number?: number;
+  name_acronym?: string;
+  headshot_url?: string | null;
+}
+
+let cachedDriverStandings: { data: DriverStandingsData; expiresAt: number } | null = null;
+type HeadshotMap = Map<string, string>;
+
+let cachedHeadshots: { data: HeadshotMap; expiresAt: number } | null = null;
+
+async function getDriverHeadshots(): Promise<HeadshotMap> {
+  if (cachedHeadshots && Date.now() < cachedHeadshots.expiresAt) {
+    return cachedHeadshots.data;
+  }
+
+  const map: HeadshotMap = new Map();
+
+  try {
+    const res = await fetch('https://api.openf1.org/v1/drivers?session_key=latest', {
+      headers: { Accept: 'application/json' },
+    });
+
+    if (res.ok) {
+      const drivers: OpenF1DriverRaw[] = await res.json();
+      for (const d of drivers) {
+        const rawUrl = d.headshot_url;
+        if (!rawUrl) continue;
+
+        const highResUrl = rawUrl.replace('.transform/1col/', '.transform/2col/');
+        if (d.name_acronym) {
+          map.set(d.name_acronym.toUpperCase(), highResUrl);
+        }
+        if (d.driver_number !== undefined) {
+          map.set(String(d.driver_number), highResUrl);
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error obteniendo fotos de OpenF1:', error);
+  }
+
+  cachedHeadshots = {
+    data: map,
+    expiresAt: Date.now() + CACHE_TTL_MS,
+  };
+
+  return map;
+}
+
+export async function getDriverStandings(): Promise<DriverStandingsData | null> {
+  if (cachedDriverStandings && Date.now() < cachedDriverStandings.expiresAt) {
+    return cachedDriverStandings.data;
+  }
+
+  try {
+    const [standingsRes, seasonCircuits, headshots] = await Promise.all([
+      fetchJolpica('https://api.jolpi.ca/ergast/f1/current/driverStandings.json'),
+      getSeasonCircuits(),
+      getDriverHeadshots(),
+    ]);
+
+    const data = await standingsRes.json();
+    const list = data?.MRData?.StandingsTable?.StandingsLists?.[0];
+    if (!list) return null;
+
+    const rawStandings: JolpicaDriverStandingRaw[] = list.DriverStandings ?? [];
+    const leaderPoints = Number(rawStandings[0]?.points ?? 0);
+
+    const standings: DriverStandingItem[] = rawStandings.map((item) => {
+      const points = Number(item.points);
+      const constructor = item.Constructors[0];
+      const constructorId = constructor?.constructorId ?? 'unknown';
+      const code = (item.Driver.code ?? item.Driver.familyName.slice(0, 3)).toUpperCase();
+      const permanentNumber = item.Driver.permanentNumber ?? '';
+
+      const headshotUrl =
+        headshots.get(code) ??
+        (permanentNumber ? headshots.get(permanentNumber) : undefined) ??
+        null;
+
+      return {
+        position: Number(item.position),
+        points,
+        wins: Number(item.wins),
+        gapToLeader: points - leaderPoints,
+        pointsPercent: leaderPoints > 0 ? Math.round((points / leaderPoints) * 100) : 0,
+        driverId: item.Driver.driverId,
+        code,
+        permanentNumber,
+        givenName: item.Driver.givenName,
+        familyName: item.Driver.familyName,
+        fullName: `${item.Driver.givenName} ${item.Driver.familyName}`,
+        nationality: item.Driver.nationality,
+        flagUrl: getFlagUrl(item.Driver.nationality),
+        headshotUrl,
+        constructorId,
+        constructorName: constructor?.name ?? 'Sin escudería',
+        teamColor: getTeamColor(constructorId),
+      };
+    });
+
+    const secondPoints = standings[1]?.points ?? leaderPoints;
+
+    const result: DriverStandingsData = {
+      season: list.season,
+      round: Number(list.round),
+      totalRounds: seasonCircuits.length || Number(list.round),
+      leaderGap: leaderPoints - secondPoints,
+      standings,
+    };
+
+    cachedDriverStandings = {
+      data: result,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    };
+
+    return result;
+  } catch (error) {
+    console.error('Error obteniendo campeonato de pilotos:', error);
+    return cachedDriverStandings?.data ?? null;
   }
 }
