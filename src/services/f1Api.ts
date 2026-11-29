@@ -292,6 +292,23 @@ async function getLocalCircuitSvgs(): Promise<string[]> {
   }
 }
 
+async function getLocalDriverPhotos(): Promise<HeadshotMap> {
+  const map = new Map<string, string>();
+  try {
+    const dir = path.join(process.cwd(), 'public', 'drivers');
+    const files = await readdir(dir);
+
+    for (const file of files) {
+      if (!/\.(png|webp|jpg|jpeg|avif)$/i.test(file)) continue;
+      const key = normalizeKey(file.replace(/\.[^.]+$/, ''));
+      map.set(key, `/drivers/${file}`);
+    }
+  } catch {
+    // Si todavía no existe public/drivers, cae al fallback sin romper
+  }
+  return map;
+}
+
 const CIRCUIT_SVG_ALIASES: Record<string, string[]> = {
   // Temporada actual / modernos
   albert_park: ['melbourne', 'australia'],
@@ -538,10 +555,11 @@ export async function getDriverStandings(): Promise<DriverStandingsData | null> 
   }
 
   try {
-    const [standingsRes, seasonCircuits, headshots] = await Promise.all([
+    const [standingsRes, seasonCircuits, headshots, localPhotos] = await Promise.all([
       fetchJolpica('https://api.jolpi.ca/ergast/f1/current/driverStandings.json'),
       getSeasonCircuits(),
       getDriverHeadshots(),
+      getLocalDriverPhotos(),
     ]);
 
     const data = await standingsRes.json();
@@ -557,8 +575,14 @@ export async function getDriverStandings(): Promise<DriverStandingsData | null> 
       const constructorId = constructor?.constructorId ?? 'unknown';
       const code = (item.Driver.code ?? item.Driver.familyName.slice(0, 3)).toUpperCase();
       const permanentNumber = item.Driver.permanentNumber ?? '';
+      const localPhoto =
+        localPhotos.get(normalizeKey(item.Driver.driverId)) ??
+        localPhotos.get(normalizeKey(code)) ??
+        localPhotos.get(normalizeKey(item.Driver.familyName)) ??
+        null;
 
       const headshotUrl =
+        localPhoto ??
         headshots.get(code) ??
         (permanentNumber ? headshots.get(permanentNumber) : undefined) ??
         null;
