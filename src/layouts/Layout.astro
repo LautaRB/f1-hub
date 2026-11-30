@@ -2,6 +2,7 @@
 import "../styles/global.css";
 
 import { getRaceStatus, type RaceStatusBadge } from "../utils/raceStatus";
+import { getNextRaceData } from "../services/f1Api";
 import ThemeToggle from "../components/ui/ThemeToggle.astro";
 
 interface Props {
@@ -9,10 +10,46 @@ interface Props {
   raceDate?: string;
 }
 
-const { title = "F1 Hub — Telemetry & Race Control", raceDate } = Astro.props;
+const {
+  title = "F1 Hub — Telemetry & Race Control",
+  raceDate: propRaceDate,
+} = Astro.props;
+
 const currentPath = Astro.url.pathname;
 
-const status: RaceStatusBadge = getRaceStatus(raceDate);
+let resolvedRaceDate = propRaceDate;
+if (!resolvedRaceDate) {
+  const nextRace = await getNextRaceData();
+  resolvedRaceDate = nextRace?.date;
+}
+
+interface BadgeStyle {
+  container: string;
+  dot: string;
+  label: string;
+}
+
+const status: RaceStatusBadge = getRaceStatus(resolvedRaceDate);
+
+const STATUS_STYLES: Record<string, BadgeStyle> = {
+  "RACE DAY": {
+    container: "bg-red-500/10 border-red-600/30 dark:border-red-500/30",
+    dot: "bg-red-600 dark:bg-red-500 animate-pulse",
+    label: "text-red-700 dark:text-red-400",
+  },
+  "NEXT GP": {
+    container: "bg-emerald-500/10 border-emerald-600/30 dark:border-emerald-500/30",
+    dot: "bg-emerald-500 dark:bg-emerald-400",
+    label: "text-emerald-700 dark:text-emerald-400",
+  },
+  STANDBY: {
+    container: "bg-muted border-line",
+    dot: "bg-slate-400 dark:bg-slate-500",
+    label: "text-ink-muted",
+  },
+};
+
+const badge = STATUS_STYLES[status.label.toUpperCase()] ?? STATUS_STYLES.STANDBY;
 
 const navLinks = [
   { name: "Campeonato", href: "/standings" },
@@ -84,23 +121,15 @@ const navLinks = [
       <div class="flex items-center gap-3">
         <div
           class:list={[
-            "flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono",
-            status.bgColor,
+            'inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono transition-colors',
+            badge.container,
           ]}
         >
           <span class="text-ink-muted">Status</span>
-          <div class="flex items-center gap-1.5">
-            <span
-              class:list={[
-                "w-2 h-2 rounded-full",
-                status.dotColor,
-                status.pulse && "animate-ping",
-              ]}
-            />
-            <span class:list={["font-bold tracking-wider", status.textColor]}>
-              {status.label}
-            </span>
-          </div>
+          <span class:list={['w-2 h-2 rounded-full shrink-0', badge.dot]} />
+          <span class:list={['font-semibold uppercase tracking-wide', badge.label]}>
+            {status.label}
+          </span>
         </div>
 
         <ThemeToggle />
