@@ -1,0 +1,208 @@
+---
+import type { LastRaceResultsData } from '../../services/f1Api';
+
+interface Props {
+  data: LastRaceResultsData | null;
+}
+
+const { data } = Astro.props;
+---
+
+{data ? (
+  <section
+    aria-label="Resultados de la última carrera"
+    class="bg-surface border border-line rounded-2xl overflow-hidden"
+  >
+    <!-- Header de la torre -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4 border-b border-line bg-muted/30">
+      <div class="border-l-2 border-f1-red pl-3.5">
+        <div class="flex flex-wrap items-center gap-2 mb-0.5">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-ink-muted">
+            Ronda {data.round} · Último Resultado
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-muted border border-line text-ink-muted">
+            <span class="w-1.5 h-1.5 rounded-full bg-ink-muted" />
+            Final
+          </span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-black uppercase tracking-tight text-ink">
+          {data.raceName}
+        </h2>
+        <p class="text-xs text-ink-muted">
+          {data.circuitName}{data.country ? ` · ${data.country}` : ''}
+        </p>
+      </div>
+
+      <!-- Vuelta rápida -->
+      {data.fastestLap && (
+        <div class="inline-flex items-center gap-3 self-start sm:self-center px-3.5 py-2 rounded-xl bg-purple-500/10 border border-purple-500/30">
+          <div class="text-left">
+            <span class="block text-[10px] font-mono uppercase tracking-wider text-purple-700 dark:text-purple-300 font-bold">
+              Vuelta Rápida · V{data.fastestLap.lap}
+            </span>
+            <span class="text-sm font-mono font-black text-ink">
+              {data.fastestLap.driverCode}{' '}
+              <span class="text-purple-700 dark:text-purple-300">{data.fastestLap.time}</span>
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+
+    <!-- Tabla estilo Timing Tower -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-line bg-muted/20 text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+            <th class="py-3 pl-5 pr-2 w-14">Pos</th>
+            <th class="py-3 px-3">Piloto</th>
+            <th class="py-3 px-3 hidden md:table-cell">Escudería</th>
+            <th class="py-3 px-2 text-center w-16" title="Posiciones ganadas o perdidas respecto a la grilla">
+              +/-
+            </th>
+            <th class="py-3 px-3 text-right">Tiempo / Gap</th>
+            <th class="py-3 pl-2 pr-5 text-right w-20">Pts</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-sm" data-results-body>
+          {data.results.map((driver) => (
+            <tr
+              class:list={[
+                'hover:bg-muted/40 transition-colors',
+                driver.position > 10 && 'hidden',
+              ]}
+              data-extra-row={driver.position > 10 ? 'true' : undefined}
+            >
+              <!-- Posición -->
+              <td class="py-2.5 pl-5 pr-2 font-mono font-bold">
+                <span
+                  class:list={[
+                    driver.position === 1
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : driver.position <= 3
+                        ? 'text-ink'
+                        : 'text-ink-muted',
+                  ]}
+                >
+                  {driver.positionText}
+                </span>
+              </td>
+
+              <!-- Barra equipo + Bandera + Piloto -->
+              <td class="py-2.5 px-3">
+                <div class="flex items-center gap-2.5">
+                  <span
+                    class="w-1 h-5 rounded-full shrink-0"
+                    style={`background-color: ${driver.teamColor};`}
+                  />
+                  {driver.flagUrl && (
+                    <img
+                      src={driver.flagUrl}
+                      alt={driver.familyName}
+                      width="20"
+                      height="14"
+                      loading="lazy"
+                      class="rounded-xs border border-line/60 shrink-0 object-cover"
+                    />
+                  )}
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-mono font-black text-xs text-ink sm:hidden">
+                      {driver.code}
+                    </span>
+                    <span class="hidden sm:inline text-ink-muted font-normal">
+                      {driver.givenName}
+                    </span>
+                    <span class="hidden sm:inline font-bold text-ink truncate">
+                      {driver.familyName}
+                    </span>
+                    {driver.isFastestLap && (
+                      <span
+                        title="Vuelta rápida"
+                        class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30"
+                      >
+                        FL
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </td>
+
+              <!-- Escudería -->
+              <td class="py-2.5 px-3 text-ink-muted hidden md:table-cell">
+                {driver.constructorName}
+              </td>
+
+              <!-- Delta desde grilla -->
+              <td class="py-2.5 px-2 text-center font-mono text-xs whitespace-nowrap">
+                {driver.positionsGained > 0 ? (
+                  <span class="text-emerald-600 dark:text-emerald-400 font-semibold">
+                    ▲{driver.positionsGained}
+                  </span>
+                ) : driver.positionsGained < 0 ? (
+                  <span class="text-f1-red font-semibold">
+                    ▼{Math.abs(driver.positionsGained)}
+                  </span>
+                ) : (
+                  <span class="text-ink-muted">—</span>
+                )}
+              </td>
+
+              <!-- Tiempo / Gap / DNF -->
+              <td class="py-2.5 px-3 text-right font-mono text-xs whitespace-nowrap">
+                <span
+                  class:list={[
+                    driver.position === 1
+                      ? 'font-bold text-ink'
+                      : !driver.finished
+                        ? 'text-f1-red font-semibold'
+                        : 'text-ink-muted',
+                  ]}
+                >
+                  {driver.timeOrStatus}
+                </span>
+              </td>
+
+              <!-- Puntos -->
+              <td class="py-2.5 pl-2 pr-5 text-right font-mono font-bold whitespace-nowrap">
+                <span class:list={[driver.points > 0 ? 'text-f1-cyan' : 'text-ink-muted/60']}>
+                  {driver.points > 0 ? `+${driver.points}` : '0'}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer con toggle para ver parrilla completa -->
+    {data.results.length > 10 && (
+      <div class="px-5 py-3 border-t border-line bg-muted/20 flex items-center justify-between">
+        <span class="text-[11px] font-mono text-ink-muted">
+          Mostrando zona de puntos (Top 10)
+        </span>
+        <button
+          type="button"
+          data-toggle-results
+          class="text-xs font-mono font-semibold text-f1-cyan hover:underline cursor-pointer"
+        >
+          Ver parrilla completa ({data.results.length})
+        </button>
+      </div>
+    )}
+  </section>
+) : null}
+
+<script>
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-toggle-results]');
+  if (toggleBtn) {
+    let expanded = false;
+    toggleBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      const extraRows = document.querySelectorAll<HTMLTableRowElement>('[data-extra-row="true"]');
+      extraRows.forEach((row) => row.classList.toggle('hidden', !expanded));
+      toggleBtn.textContent = expanded
+        ? 'Mostrar solo Top 10'
+        : `Ver parrilla completa (${extraRows.length + 10})`;
+    });
+  }
+</script>

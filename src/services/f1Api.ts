@@ -673,3 +673,145 @@ export async function getDriverStandings(): Promise<DriverStandingsData | null> 
     return cachedDriverStandings?.data ?? null;
   }
 }
+
+export interface RaceResultItem {
+  position: number;
+  positionText: string;
+  points: number;
+  grid: number;
+  positionsGained: number;
+  driverId: string;
+  code: string;
+  givenName: string;
+  familyName: string;
+  flagUrl: string | null;
+  constructorId: string;
+  constructorName: string;
+  teamColor: string;
+  timeOrStatus: string;
+  finished: boolean;
+  isFastestLap: boolean;
+}
+
+export interface FastestLapInfo {
+  driverCode: string;
+  familyName: string;
+  time: string;
+  lap: string;
+}
+
+export interface LastRaceResultsData {
+  season: string;
+  round: number;
+  raceName: string;
+  circuitName: string;
+  country: string;
+  date: string;
+  fastestLap: FastestLapInfo | null;
+  results: RaceResultItem[];
+}
+
+interface JolpicaRaceResultRaw {
+  position: string;
+  positionText: string;
+  points: string;
+  grid: string;
+  status: string;
+  Time?: {
+    time: string;
+  };
+  FastestLap?: {
+    rank?: string;
+    lap?: string;
+    Time?: {
+      time: string;
+    };
+  };
+  Driver: {
+    driverId: string;
+    code?: string;
+    givenName: string;
+    familyName: string;
+    nationality: string;
+  };
+  Constructor: {
+    constructorId: string;
+    name: string;
+  };
+}
+
+let cachedLastRace: { data: LastRaceResultsData; expiresAt: number } | null = null;
+
+export async function getLastRaceResults(): Promise<LastRaceResultsData | null> {
+  if (!import.meta.env.DEV && cachedLastRace && Date.now() < cachedLastRace.expiresAt) {
+    return cachedLastRace.data;
+  }
+
+  try {
+    const res = await fetchJolpica('https://api.jolpi.ca/ergast/f1/current/last/results.json');
+    const data = await res.json();
+    const race = data?.MRData?.RaceTable?.Races?.[0];
+    if (!race) return null;
+
+    const rawResults: JolpicaRaceResultRaw[] = race.Results ?? [];
+    let fastestLap: FastestLapInfo | null = null;
+
+    const results: RaceResultItem[] = rawResults.map((item) => {
+      const position = Number(item.position);
+      const grid = Number(item.grid);
+      const code = (item.Driver.code ?? item.Driver.familyName.slice(0, 3)).toUpperCase();
+      const finished = item.status === 'Finished' || item.status.startsWith('+');
+      const timeOrStatus = item.Time?.time ?? (finished ? item.status : 'DNF');
+      const isFastestLap = item.FastestLap?.rank === '1';
+
+      if (isFastestLap && item.FastestLap?.Time?.time) {
+        fastestLap = {
+          driverCode: code,
+          familyName: item.Driver.familyName,
+          time: item.FastestLap.Time.time,
+          lap: item.FastestLap.lap ?? '—',
+        };
+      }
+
+      return {
+        position,
+        positionText: item.positionText,
+        points: Number(item.points),
+        grid,
+        positionsGained: grid > 0 ? grid - position : 0,
+        driverId: item.Driver.driverId,
+        code,
+        givenName: item.Driver.givenName,
+        familyName: item.Driver.familyName,
+        flagUrl: getFlagUrl(item.Driver.nationality),
+        constructorId: item.Constructor.constructorId,
+        constructorName: item.Constructor.name,
+        teamColor: getTeamColor(item.Constructor.constructorId),
+        timeOrStatus,
+        finished,
+        isFastestLap,
+      };
+    });
+
+    const result: LastRaceResultsData = {
+      season: race.season,
+      round: Number(race.round),
+      raceName: race.raceName,
+      circuitName: race.Circuit?.circuitName ?? '',
+      country: race.Circuit?.Location?.country ?? '',
+      date: race.date,
+      fastestLap,
+      results,
+    };
+
+    cachedLastRace = {
+      data: result,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    };
+
+    return result;
+  } catch (error) {
+    console.error('Error obteniendo resultados de la última carrera:', error);
+    return cachedLastRace?.data ?? null;
+  }
+}
