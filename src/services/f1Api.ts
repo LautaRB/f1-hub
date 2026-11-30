@@ -9,6 +9,8 @@ import path from 'node:path';
 let cachedNextRace: { data: NextRaceData; expiresAt: number } | null = null;
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutos en memoria
 
+export type ClinchedRank = 1 | 2 | 3 | null;
+
 async function fetchJolpica(url: string, retries = 2): Promise<Response> {
   for (let attempt = 0; attempt <= retries; attempt++) {
     const res = await fetch(url, {
@@ -459,6 +461,8 @@ export interface DriverStandingItem {
   wins: number;
   gapToLeader: number;
   pointsPercent: number;
+  isChampion: boolean;
+  clinchedRank: ClinchedRank;
   driverId: string;
   code: string;
   permanentNumber: string;
@@ -478,6 +482,7 @@ export interface DriverStandingsData {
   round: number;
   totalRounds: number;
   leaderGap: number;
+  hasChampion: boolean;
   standings: DriverStandingItem[];
 }
 
@@ -568,13 +573,51 @@ export async function getDriverStandings(): Promise<DriverStandingsData | null> 
 
     const rawStandings: JolpicaDriverStandingRaw[] = list.DriverStandings ?? [];
     const leaderPoints = Number(rawStandings[0]?.points ?? 0);
+    const secondPoints = Number(rawStandings[1]?.points ?? leaderPoints);
+    const leaderGap = leaderPoints - secondPoints;
 
-    const standings: DriverStandingItem[] = rawStandings.map((item) => {
+    const currentRound = Number(list.round);
+    const totalRounds = seasonCircuits.length || currentRound;
+    const remainingRounds = Math.max(0, totalRounds - currentRound);
+
+    const remainingSprints = seasonCircuits
+      .slice(currentRound)
+      .filter((c) => {
+        const circuit = c as { hasSprint?: boolean; isSprint?: boolean };
+        return Boolean(circuit.hasSprint || circuit.isSprint);
+      }).length;
+
+    const maxRemainingPoints = remainingRounds * 25 + remainingSprints * 8;
+    const hasChampion =
+      rawStandings.length > 0 &&
+      (remainingRounds === 0 || leaderGap > maxRemainingPoints);
+
+    const standings: DriverStandingItem[] = rawStandings.map((item, index) => {
+      const position = Number(item.position);
       const points = Number(item.points);
       const constructor = item.Constructors[0];
       const constructorId = constructor?.constructorId ?? 'unknown';
       const code = (item.Driver.code ?? item.Driver.familyName.slice(0, 3)).toUpperCase();
       const permanentNumber = item.Driver.permanentNumber ?? '';
+
+      let clinchedRank: ClinchedRank = null;
+      if (position <= 3) {
+        if (remainingRounds === 0) {
+          clinchedRank = position as 1 | 2 | 3;
+        } else {
+          const prevPoints = index > 0 ? Number(rawStandings[index - 1].points) : null;
+          const nextPoints =
+            index < rawStandings.length - 1 ? Number(rawStandings[index + 1].points) : null;
+
+          const cannotMoveUp = prevPoints === null || prevPoints - points > maxRemainingPoints;
+          const cannotMoveDown = nextPoints === null || points - nextPoints > maxRemainingPoints;
+
+          if (cannotMoveUp && cannotMoveDown) {
+            clinchedRank = position as 1 | 2 | 3;
+          }
+        }
+      }
+
       const localPhoto =
         localPhotos.get(normalizeKey(item.Driver.driverId)) ??
         localPhotos.get(normalizeKey(code)) ??
@@ -588,11 +631,13 @@ export async function getDriverStandings(): Promise<DriverStandingsData | null> 
         null;
 
       return {
-        position: Number(item.position),
+        position,
         points,
         wins: Number(item.wins),
         gapToLeader: points - leaderPoints,
         pointsPercent: leaderPoints > 0 ? Math.round((points / leaderPoints) * 100) : 0,
+        isChampion: clinchedRank === 1,
+        clinchedRank,
         driverId: item.Driver.driverId,
         code,
         permanentNumber,
@@ -608,13 +653,12 @@ export async function getDriverStandings(): Promise<DriverStandingsData | null> 
       };
     });
 
-    const secondPoints = standings[1]?.points ?? leaderPoints;
-
     const result: DriverStandingsData = {
       season: list.season,
-      round: Number(list.round),
-      totalRounds: seasonCircuits.length || Number(list.round),
-      leaderGap: leaderPoints - secondPoints,
+      round: currentRound,
+      totalRounds,
+      leaderGap,
+      hasChampion,
       standings,
     };
 

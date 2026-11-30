@@ -9,6 +9,41 @@ const topThree = standings.slice(0, 3);
 const restOfGrid = standings.slice(3);
 const leader = topThree[0];
 
+const goldTextClass =
+  'bg-linear-to-r from-amber-700 via-yellow-600 to-amber-500 dark:from-amber-200 dark:via-yellow-400 dark:to-amber-500 bg-clip-text text-transparent';
+
+const PODIUM_MEDAL_STYLES = {
+  1: {
+    badgeLabel: `★ Campeón ${championship?.season ?? ''}`,
+    badgeClass:
+      'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35',
+    cardClass: 'border-amber-500/50 ring-1 ring-amber-400/40',
+    givenNameClass: 'text-amber-700/90 dark:text-amber-200/80',
+    familyNameClass: goldTextClass,
+    accentHex: '#f59e0b',
+  },
+  2: {
+    badgeLabel: '◆ Subcampeón',
+    badgeClass:
+      'bg-slate-500/15 text-slate-700 dark:text-slate-200 border-slate-400/45',
+    cardClass: 'border-slate-400/60 dark:border-slate-300/40 ring-1 ring-slate-400/30',
+    givenNameClass: 'text-slate-600 dark:text-slate-300',
+    familyNameClass:
+      'bg-linear-to-r from-slate-700 via-slate-500 to-slate-600 dark:from-slate-100 dark:via-slate-300 dark:to-slate-400 bg-clip-text text-transparent',
+    accentHex: '#94a3b8',
+  },
+  3: {
+    badgeLabel: '◆ 3° Puesto',
+    badgeClass:
+      'bg-orange-600/15 text-orange-800 dark:text-orange-300 border-orange-500/35',
+    cardClass: 'border-orange-500/50 dark:border-orange-400/40 ring-1 ring-orange-500/30',
+    givenNameClass: 'text-orange-800/85 dark:text-orange-200/80',
+    familyNameClass:
+      'bg-linear-to-r from-orange-900 via-amber-700 to-orange-700 dark:from-orange-200 dark:via-amber-500 dark:to-orange-600 bg-clip-text text-transparent',
+    accentHex: '#cd7f32',
+  },
+} as const;
+
 function getPodiumOrderClass(position: number): string {
   if (position === 1) return 'order-1 lg:order-2 lg:-mt-3';
   if (position === 2) return 'order-2 lg:order-1';
@@ -45,11 +80,26 @@ function getInitials(driver: DriverStandingItem): string {
               </span>
             </div>
 
-            <div class="bg-surface border border-line rounded-xl px-4 py-2.5 min-w-32">
-              <span class="block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                Líder
+            <div
+              class:list={[
+                'bg-surface border rounded-xl px-4 py-2.5 min-w-32',
+                championship.hasChampion ? 'border-amber-500/50' : 'border-line',
+              ]}
+            >
+              <span
+                class:list={[
+                  'block text-[10px] font-mono uppercase tracking-wider',
+                  championship.hasChampion ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-ink-muted',
+                ]}
+              >
+                {championship.hasChampion ? `Campeón ${championship.season}` : 'Líder'}
               </span>
-              <span class="text-lg sm:text-xl font-black uppercase text-ink truncate block">
+              <span
+                class:list={[
+                  'text-lg sm:text-xl font-black uppercase truncate block',
+                  championship.hasChampion ? goldTextClass : 'text-ink',
+                ]}
+              >
                 {leader?.familyName ?? '—'}
               </span>
             </div>
@@ -67,105 +117,136 @@ function getInitials(driver: DriverStandingItem): string {
 
         <!-- Podio Top 3 -->
         <section aria-label="Podio del campeonato" class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-end pt-2">
-          {topThree.map((driver) => (
-            <article
-              class:list={[
-                'relative bg-surface border border-line rounded-2xl overflow-hidden flex flex-col justify-between transition-colors',
-                driver.position === 1 ? 'min-h-56 ring-1 ring-f1-red/30' : 'min-h-52',
-                getPodiumOrderClass(driver.position),
-              ]}
-              style={`background-image: linear-gradient(125deg, transparent 45%, ${driver.teamColor}26 100%);`}
-            >
-              <!-- Bloque superior: Posición + Nombre + Foto recortada -->
-              <div class="relative flex items-stretch justify-between px-5 pt-5 gap-3 flex-1">
-                <div class="flex flex-col justify-between pb-4 z-10 min-w-0">
-                  <div class="flex items-start gap-3">
-                    <div class="flex flex-col items-start gap-1.5">
-                      <span
-                        class="text-4xl sm:text-5xl font-black leading-none tracking-tighter select-none"
-                        style={`color: transparent; -webkit-text-stroke: 1.5px ${driver.teamColor};`}
-                      >
-                        P{driver.position}
-                      </span>
-                      {driver.flagUrl && (
-                        <img
-                          src={driver.flagUrl}
-                          alt={driver.nationality}
-                          width="22"
-                          height="15"
-                          class="rounded-xs border border-line/60 object-cover"
-                        />
-                      )}
+          {topThree.map((driver) => {
+            const medal = driver.clinchedRank ? PODIUM_MEDAL_STYLES[driver.clinchedRank] : null;
+            const accentColor = medal ? medal.accentHex : driver.teamColor;
+
+            return (
+              <article
+                class:list={[
+                  'relative bg-surface border rounded-2xl overflow-hidden flex flex-col justify-between transition-colors',
+                  driver.position === 1 ? 'min-h-56' : 'min-h-52',
+                  medal
+                    ? medal.cardClass
+                    : driver.position === 1
+                      ? 'border-line ring-1 ring-f1-red/30'
+                      : 'border-line',
+                  getPodiumOrderClass(driver.position),
+                ]}
+                style={`background-image: linear-gradient(125deg, transparent 45%, ${accentColor}26 100%);`}
+              >
+                <div class="relative flex items-stretch justify-between px-5 pt-5 gap-3 flex-1">
+                  <div class="flex flex-col justify-between pb-4 z-10 min-w-0">
+                    <div class="flex items-start gap-3">
+                      <div class="flex flex-col items-start gap-1.5">
+                        <span
+                          class="text-4xl sm:text-5xl font-black leading-none tracking-tighter select-none"
+                          style={`color: transparent; -webkit-text-stroke: 1.5px ${accentColor};`}
+                        >
+                          P{driver.position}
+                        </span>
+                        {driver.flagUrl && (
+                          <img
+                            src={driver.flagUrl}
+                            alt={driver.nationality}
+                            width="22"
+                            height="15"
+                            class="rounded-xs border border-line/60 object-cover"
+                          />
+                        )}
+                      </div>
+
+                      <div class="min-w-0 pt-0.5">
+                        {medal && (
+                          <span
+                            class:list={[
+                              'inline-flex items-center gap-1 px-2 py-0.5 mb-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border',
+                              medal.badgeClass,
+                            ]}
+                          >
+                            {medal.badgeLabel}
+                          </span>
+                        )}
+                        <span
+                          class:list={[
+                            'block text-sm leading-tight truncate',
+                            medal ? medal.givenNameClass : 'text-ink-muted',
+                          ]}
+                        >
+                          {driver.givenName}
+                        </span>
+                        <h2
+                          class:list={[
+                            'text-xl sm:text-2xl font-black uppercase tracking-tight leading-tight truncate',
+                            medal ? medal.familyNameClass : 'text-ink',
+                          ]}
+                        >
+                          {driver.familyName}
+                        </h2>
+                        <p class="text-xs text-ink-muted mt-0.5 truncate">
+                          {driver.constructorName}
+                        </p>
+                      </div>
                     </div>
 
-                    <div class="min-w-0 pt-0.5">
-                      <span class="block text-sm text-ink-muted leading-tight truncate">
-                        {driver.givenName}
-                      </span>
-                      <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight text-ink leading-tight truncate">
-                        {driver.familyName}
-                      </h2>
-                      <p class="text-xs text-ink-muted mt-0.5 truncate">
-                        {driver.constructorName}
-                      </p>
+                    <!-- Métricas del piloto -->
+                    <div class="grid grid-cols-3 gap-3 mt-5 pt-3 border-t border-line/70">
+                      <div>
+                        <span class="block text-lg sm:text-xl font-black font-mono text-ink leading-none">
+                          {driver.points}
+                        </span>
+                        <span class="text-[10px] font-mono uppercase text-ink-muted">Puntos</span>
+                      </div>
+
+                      <div>
+                        <span class="block text-lg sm:text-xl font-black font-mono text-ink leading-none">
+                          {driver.wins}
+                        </span>
+                        <span class="text-[10px] font-mono uppercase text-ink-muted">Victorias</span>
+                      </div>
+
+                      <div>
+                        <span
+                          class:list={[
+                            'block text-sm sm:text-base font-bold font-mono leading-tight pt-0.5',
+                            driver.isChampion
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : driver.position === 1
+                                ? 'text-f1-cyan'
+                                : 'text-ink-muted',
+                          ]}
+                        >
+                          {driver.isChampion ? 'Campeón' : driver.position === 1 ? 'Líder' : `${driver.gapToLeader}`}
+                        </span>
+                        <span class="text-[10px] font-mono uppercase text-ink-muted">
+                          {driver.isChampion ? 'Título' : driver.position === 1 ? 'Posición' : 'Dif. PTS'}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  <!-- Métricas del piloto -->
-                  <div class="grid grid-cols-3 gap-3 mt-5 pt-3 border-t border-line/70">
-                    <div>
-                      <span class="block text-lg sm:text-xl font-black font-mono text-ink leading-none">
-                        {driver.points}
-                      </span>
-                      <span class="text-[10px] font-mono uppercase text-ink-muted">Puntos</span>
-                    </div>
-
-                    <div>
-                      <span class="block text-lg sm:text-xl font-black font-mono text-ink leading-none">
-                        {driver.wins}
-                      </span>
-                      <span class="text-[10px] font-mono uppercase text-ink-muted">Victorias</span>
-                    </div>
-
-                    <div>
-                      <span
-                        class:list={[
-                          'block text-sm sm:text-base font-bold font-mono leading-tight pt-0.5',
-                          driver.position === 1 ? 'text-f1-cyan' : 'text-ink-muted',
-                        ]}
-                      >
-                        {driver.position === 1 ? 'Líder' : `${driver.gapToLeader}`}
-                      </span>
-                      <span class="text-[10px] font-mono uppercase text-ink-muted">
-                        {driver.position === 1 ? 'Posición' : 'Dif. PTS'}
-                      </span>
-                    </div>
+                  <!-- Foto recortada del piloto -->
+                  <div class="relative w-28 sm:w-32 shrink-0 flex items-end justify-end self-end">
+                    {driver.headshotUrl ? (
+                      <img
+                        src={driver.headshotUrl}
+                        alt={driver.fullName}
+                        loading="eager"
+                        class="w-full h-44 object-contain object-bottom drop-shadow-md select-none pointer-events-none"
+                      />
+                    ) : (
+                      <div class="w-24 h-24 mb-4 rounded-xl bg-muted border border-line flex items-center justify-center font-mono text-2xl font-black text-ink-muted">
+                        {getInitials(driver)}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                <!-- Foto recortada del piloto -->
-                <div class="relative w-28 sm:w-32 shrink-0 flex items-end justify-end self-end">
-                  {driver.headshotUrl ? (
-                    <img
-                      src={driver.headshotUrl}
-                      alt={driver.fullName}
-                      loading="eager"
-                      class="w-full h-44 object-contain object-bottom drop-shadow-md select-none pointer-events-none"
-                    />
-                  ) : (
-                    <div
-                      class="w-24 h-24 mb-4 rounded-xl bg-muted border border-line flex items-center justify-center font-mono text-2xl font-black text-ink-muted"
-                    >
-                      {getInitials(driver)}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <!-- Franja inferior con color de la escudería -->
-              <div class="h-1.5 w-full" style={`background-color: ${driver.teamColor};`} />
-            </article>
-          ))}
+                <!-- Franja inferior con color de la escudería -->
+                <div class="h-1.5 w-full" style={`background-color: ${driver.teamColor};`} />
+              </article>
+            );
+          })}
         </section>
 
         <!-- Tabla de posiciones desde P4 -->
