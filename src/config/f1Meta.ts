@@ -51,3 +51,11 @@ export function getFlagUrl(nationality: string): string | null {
   const code = NATIONALITY_TO_ISO[nationality];
   return code ? `https://flagcdn.com/w40/${code}.png` : null;
 }
+
+const regionNamesEs = new Intl.DisplayNames(['es'], { type: 'region' });
+
+export function getCountryNameEs(nationality: string): string {
+  const isoCode = NATIONALITY_TO_ISO[nationality];
+  if (!isoCode) return nationality;
+  return regionNamesEs.of(isoCode.toUpperCase()) ?? nationality;
+}

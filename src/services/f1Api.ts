@@ -2,6 +2,7 @@ import type { NextRaceData, SessionSchedule, CircuitTelemetryConfig } from '../t
 import { getCircuitSpecs } from '../config/circuitData';
 import { getLatestCircuitSvg } from '../config/circuitSvgMap';
 import { getTeamColor, getFlagUrl } from '../config/f1Meta';
+import { getCountryNameEs as translateNationality } from '../config/f1Meta';
 import { getDynamicTrackMap } from './trackMapAPi';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -813,5 +814,195 @@ export async function getLastRaceResults(): Promise<LastRaceResultsData | null> 
   } catch (error) {
     console.error('Error obteniendo resultados de la última carrera:', error);
     return cachedLastRace?.data ?? null;
+  }
+}
+
+export interface ConstructorDriverSummary {
+  code: string;
+  familyName: string;
+  points: number;
+}
+
+export interface ConstructorStandingItem {
+  position: number;
+  points: number;
+  wins: number;
+  gapToLeader: number;
+  pointsPercent: number;
+  isChampion: boolean;
+  clinchedRank: ClinchedRank;
+  constructorId: string;
+  name: string;
+  nationality: string;
+  flagUrl: string | null;
+  teamColor: string;
+  logoUrl: string | null;
+  drivers: ConstructorDriverSummary[];
+}
+
+export interface ConstructorStandingsData {
+  season: string;
+  round: number;
+  totalRounds: number;
+  leaderGap: number;
+  hasChampion: boolean;
+  standings: ConstructorStandingItem[];
+}
+
+interface JolpicaConstructorStandingRaw {
+  position: string;
+  points: string;
+  wins: string;
+  Constructor: {
+    constructorId: string;
+    name: string;
+    nationality: string;
+  };
+}
+
+type TeamLogoMap = Map<string, string>;
+
+let cachedConstructorStandings: {
+  data: ConstructorStandingsData;
+  expiresAt: number;
+} | null = null;
+
+async function getLocalTeamLogos(): Promise<TeamLogoMap> {
+  const map: TeamLogoMap = new Map();
+  try {
+    const dir = path.join(process.cwd(), 'public', 'teams');
+    const files = await readdir(dir);
+
+    for (const file of files) {
+      if (!/\.(svg|png|webp|jpg|jpeg|avif)$/i.test(file)) continue;
+      const key = normalizeKey(file.replace(/\.[^.]+$/, ''));
+      map.set(key, `/teams/${file}`);
+    }
+  } catch {
+    // Si todavía no existe public/teams, cae al monograma sin romper
+  }
+  return map;
+}
+
+export async function getConstructorStandings(): Promise<ConstructorStandingsData | null> {
+  if (
+    !import.meta.env.DEV &&
+    cachedConstructorStandings &&
+    Date.now() < cachedConstructorStandings.expiresAt
+  ) {
+    return cachedConstructorStandings.data;
+  }
+
+  try {
+    const [standingsRes, seasonCircuits, driverStandings, localLogos] = await Promise.all([
+      fetchJolpica('https://api.jolpi.ca/ergast/f1/current/constructorStandings.json'),
+      getSeasonCircuits(),
+      getDriverStandings(),
+      getLocalTeamLogos(),
+    ]);
+
+    const data = await standingsRes.json();
+    const list = data?.MRData?.StandingsTable?.StandingsLists?.[0];
+    if (!list) return null;
+
+    const rawStandings: JolpicaConstructorStandingRaw[] = list.ConstructorStandings ?? [];
+    const leaderPoints = Number(rawStandings[0]?.points ?? 0);
+    const secondPoints = Number(rawStandings[1]?.points ?? leaderPoints);
+    const leaderGap = leaderPoints - secondPoints;
+
+    const currentRound = Number(list.round);
+    const totalRounds = seasonCircuits.length || currentRound;
+    const remainingRounds = Math.max(0, totalRounds - currentRound);
+
+    const remainingSprints = seasonCircuits
+      .slice(currentRound)
+      .filter((c) => {
+        const circuit = c as { hasSprint?: boolean; isSprint?: boolean };
+        return Boolean(circuit.hasSprint || circuit.isSprint);
+      }).length;
+
+    // Máximo por equipo: 43 pts por GP (25 + 18) y 15 pts por Sprint (8 + 7)
+    const maxRemainingPoints = remainingRounds * 43 + remainingSprints * 15;
+    const hasChampion =
+      rawStandings.length > 0 &&
+      (remainingRounds === 0 || leaderGap > maxRemainingPoints);
+
+    // Agrupa pilotos por constructorId usando los standings ya resueltos
+    const driversByTeam = new Map<string, ConstructorDriverSummary[]>();
+    for (const d of driverStandings?.standings ?? []) {
+      const current = driversByTeam.get(d.constructorId) ?? [];
+      current.push({
+        code: d.code,
+        familyName: d.familyName,
+        points: d.points,
+      });
+      driversByTeam.set(d.constructorId, current);
+    }
+
+    const standings: ConstructorStandingItem[] = rawStandings.map((item, index) => {
+      const position = Number(item.position);
+      const points = Number(item.points);
+      const constructorId = item.Constructor.constructorId;
+      const name = item.Constructor.name;
+
+      let clinchedRank: ClinchedRank = null;
+      if (position <= 3) {
+        if (remainingRounds === 0) {
+          clinchedRank = position as 1 | 2 | 3;
+        } else {
+          const prevPoints = index > 0 ? Number(rawStandings[index - 1].points) : null;
+          const nextPoints =
+            index < rawStandings.length - 1 ? Number(rawStandings[index + 1].points) : null;
+
+          const cannotMoveUp = prevPoints === null || prevPoints - points > maxRemainingPoints;
+          const cannotMoveDown = nextPoints === null || points - nextPoints > maxRemainingPoints;
+
+          if (cannotMoveUp && cannotMoveDown) {
+            clinchedRank = position as 1 | 2 | 3;
+          }
+        }
+      }
+
+      const logoUrl =
+        localLogos.get(normalizeKey(constructorId)) ??
+        localLogos.get(normalizeKey(name)) ??
+        null;
+
+      return {
+        position,
+        points,
+        wins: Number(item.wins),
+        gapToLeader: points - leaderPoints,
+        pointsPercent: leaderPoints > 0 ? Math.round((points / leaderPoints) * 100) : 0,
+        isChampion: clinchedRank === 1,
+        clinchedRank,
+        constructorId,
+        name,
+        nationality: translateNationality(item.Constructor.nationality),
+        flagUrl: getFlagUrl(item.Constructor.nationality),
+        teamColor: getTeamColor(constructorId),
+        logoUrl,
+        drivers: driversByTeam.get(constructorId) ?? [],
+      };
+    });
+
+    const result: ConstructorStandingsData = {
+      season: list.season,
+      round: currentRound,
+      totalRounds,
+      leaderGap,
+      hasChampion,
+      standings,
+    };
+
+    cachedConstructorStandings = {
+      data: result,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    };
+
+    return result;
+  } catch (error) {
+    console.error('Error obteniendo campeonato de constructores:', error);
+    return cachedConstructorStandings?.data ?? null;
   }
 }

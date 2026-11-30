@@ -1,0 +1,374 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getConstructorStandings, type ConstructorStandingItem } from '../services/f1Api';
+
+const championship = await getConstructorStandings();
+const standings = championship?.standings ?? [];
+
+const topThree = standings.slice(0, 3);
+const restOfGrid = standings.slice(3);
+const leader = topThree[0];
+
+const goldTextClass =
+  'bg-linear-to-r from-amber-700 via-yellow-600 to-amber-500 dark:from-amber-200 dark:via-yellow-400 dark:to-amber-500 bg-clip-text text-transparent';
+
+const PODIUM_MEDAL_STYLES = {
+  1: {
+    badgeLabel: `★ Campeón ${championship?.season ?? ''}`,
+    badgeClass:
+      'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35',
+    cardClass: 'border-amber-500/50 ring-1 ring-amber-400/40',
+    nameClass: goldTextClass,
+    accentHex: '#f59e0b',
+  },
+  2: {
+    badgeLabel: '◆ Subcampeón',
+    badgeClass:
+      'bg-slate-500/15 text-slate-700 dark:text-slate-200 border-slate-400/45',
+    cardClass: 'border-slate-400/60 dark:border-slate-300/40 ring-1 ring-slate-400/30',
+    nameClass:
+      'bg-linear-to-r from-slate-700 via-slate-500 to-slate-600 dark:from-slate-100 dark:via-slate-300 dark:to-slate-400 bg-clip-text text-transparent',
+    accentHex: '#94a3b8',
+  },
+  3: {
+    badgeLabel: '◆ 3° Puesto',
+    badgeClass:
+      'bg-orange-600/15 text-orange-800 dark:text-orange-300 border-orange-500/35',
+    cardClass: 'border-orange-500/50 dark:border-orange-400/40 ring-1 ring-orange-500/30',
+    nameClass:
+      'bg-linear-to-r from-orange-900 via-amber-700 to-orange-700 dark:from-orange-200 dark:via-amber-500 dark:to-orange-600 bg-clip-text text-transparent',
+    accentHex: '#cd7f32',
+  },
+} as const;
+
+function getPodiumOrderClass(position: number): string {
+  if (position === 1) return 'order-1 lg:order-2 lg:-mt-3';
+  if (position === 2) return 'order-2 lg:order-1';
+  return 'order-3 lg:order-3';
+}
+
+function getTeamMonogram(team: ConstructorStandingItem): string {
+  const words = team.name.trim().split(/\s+/);
+  if (words.length >= 2) {
+    return `${words[0].charAt(0)}${words[1].charAt(0)}`.toUpperCase();
+  }
+  return team.name.slice(0, 2).toUpperCase();
+}
+---
+
+<Layout title="Campeonato de Constructores — F1 Hub">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    {championship ? (
+      <>
+        <!-- Header + 3 KPIs -->
+        <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="border-l-2 border-f1-red pl-4 py-0.5">
+            <span class="text-xs font-mono uppercase tracking-widest text-ink-muted block mb-1">
+              Temporada {championship.season} · Clasificación de Escuderías
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight text-ink">
+              Campeonato de Constructores
+            </h1>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-surface border border-line rounded-xl px-4 py-2.5 min-w-28">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Rondas
+              </span>
+              <span class="text-lg sm:text-xl font-black font-mono text-ink">
+                {championship.round}/{championship.totalRounds}
+              </span>
+            </div>
+
+            <div
+              class:list={[
+                'bg-surface border rounded-xl px-4 py-2.5 min-w-32',
+                championship.hasChampion ? 'border-amber-500/50' : 'border-line',
+              ]}
+            >
+              <span
+                class:list={[
+                  'block text-[10px] font-mono uppercase tracking-wider',
+                  championship.hasChampion
+                    ? 'text-amber-600 dark:text-amber-400 font-bold'
+                    : 'text-ink-muted',
+                ]}
+              >
+                {championship.hasChampion ? `Campeón ${championship.season}` : 'Líder'}
+              </span>
+              <span
+                class:list={[
+                  'text-lg sm:text-xl font-black uppercase truncate block',
+                  championship.hasChampion ? goldTextClass : 'text-ink',
+                ]}
+              >
+                {leader?.name ?? '—'}
+              </span>
+            </div>
+
+            <div class="bg-surface border border-line rounded-xl px-4 py-2.5 min-w-28">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Dif. Top 2
+              </span>
+              <span class="text-lg sm:text-xl font-black font-mono text-f1-red">
+                +{championship.leaderGap} <span class="text-xs font-semibold">PTS</span>
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Podio Top 3 de Escuderías -->
+        <section aria-label="Podio de constructores" class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-end pt-2">
+          {topThree.map((team) => {
+            const medal = team.clinchedRank ? PODIUM_MEDAL_STYLES[team.clinchedRank] : null;
+            const accentColor = medal ? medal.accentHex : team.teamColor;
+
+            return (
+              <article
+                class:list={[
+                  'relative bg-surface border rounded-2xl overflow-hidden flex flex-col justify-between transition-colors',
+                  team.position === 1 ? 'min-h-56' : 'min-h-52',
+                  medal
+                    ? medal.cardClass
+                    : team.position === 1
+                      ? 'border-line ring-1 ring-f1-red/30'
+                      : 'border-line',
+                  getPodiumOrderClass(team.position),
+                ]}
+                style={`background-image: linear-gradient(125deg, transparent 45%, ${accentColor}26 100%);`}
+              >
+                <div class="p-5 flex flex-col justify-between flex-1 gap-4">
+                  <!-- Fila superior: Posición + Nombre + Logo/Monograma -->
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <div class="flex flex-col items-start gap-1.5 shrink-0">
+                        <span
+                          class="text-4xl sm:text-5xl font-black leading-none tracking-tighter select-none"
+                          style={`color: transparent; -webkit-text-stroke: 1.5px ${accentColor};`}
+                        >
+                          P{team.position}
+                        </span>
+                        {team.flagUrl && (
+                          <img
+                            src={team.flagUrl}
+                            alt={team.nationality}
+                            width="22"
+                            height="15"
+                            class="rounded-xs border border-line/60 object-cover"
+                          />
+                        )}
+                      </div>
+
+                      <div class="min-w-0 pt-0.5">
+                        {medal && (
+                          <span
+                            class:list={[
+                              'inline-flex items-center gap-1 px-2 py-0.5 mb-1.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border',
+                              medal.badgeClass,
+                            ]}
+                          >
+                            {medal.badgeLabel}
+                          </span>
+                        )}
+                        <h2
+                          class:list={[
+                            'text-xl sm:text-2xl font-black uppercase tracking-tight leading-tight truncate',
+                            medal ? medal.nameClass : 'text-ink',
+                          ]}
+                        >
+                          {team.name}
+                        </h2>
+                        <p class="text-xs text-ink-muted mt-0.5 truncate">
+                          {team.nationality}
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Logo local o monograma con color oficial -->
+                    <div class="shrink-0">
+                      {team.logoUrl ? (
+                        <div class="w-14 h-14 rounded-xl bg-muted/60 border border-line p-2 flex items-center justify-center">
+                          <img
+                            src={team.logoUrl}
+                            alt={team.name}
+                            class="w-full h-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          class="w-12 h-12 rounded-xl border flex items-center justify-center font-mono text-sm font-black tracking-tight"
+                          style={`background-color: ${team.teamColor}1A; border-color: ${team.teamColor}55; color: ${team.teamColor};`}
+                        >
+                          {getTeamMonogram(team)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <!-- Pilotos que aportan puntos -->
+                  {team.drivers.length > 0 && (
+                    <div class="flex flex-wrap items-center gap-2">
+                      {team.drivers.map((driver) => (
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 border border-line text-[11px] font-mono">
+                          <span class="font-bold text-ink">{driver.code}</span>
+                          <span class="text-ink-muted">{driver.points} pts</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <!-- Métricas de la escudería -->
+                  <div class="grid grid-cols-3 gap-3 pt-3 border-t border-line/70">
+                    <div>
+                      <span class="block text-lg sm:text-xl font-black font-mono text-ink leading-none">
+                        {team.points}
+                      </span>
+                      <span class="text-[10px] font-mono uppercase text-ink-muted">Puntos</span>
+                    </div>
+
+                    <div>
+                      <span class="block text-lg sm:text-xl font-black font-mono text-ink leading-none">
+                        {team.wins}
+                      </span>
+                      <span class="text-[10px] font-mono uppercase text-ink-muted">Victorias</span>
+                    </div>
+
+                    <div>
+                      <span
+                        class:list={[
+                          'block text-sm sm:text-base font-bold font-mono leading-tight pt-0.5',
+                          team.isChampion
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : team.position === 1
+                              ? 'text-f1-cyan'
+                              : 'text-ink-muted',
+                        ]}
+                      >
+                        {team.isChampion ? 'Campeón' : team.position === 1 ? 'Líder' : `${team.gapToLeader}`}
+                      </span>
+                      <span class="text-[10px] font-mono uppercase text-ink-muted">
+                        {team.isChampion ? 'Título' : team.position === 1 ? 'Posición' : 'Dif. PTS'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Franja inferior con color de la escudería -->
+                <div class="h-1.5 w-full" style={`background-color: ${team.teamColor};`} />
+              </article>
+            );
+          })}
+        </section>
+
+        <!-- Tabla desde P4 -->
+        {restOfGrid.length > 0 && (
+          <section class="bg-surface border border-line rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-line bg-muted/40 text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+                    <th class="py-3.5 pl-5 pr-3 w-16">Pos</th>
+                    <th class="py-3.5 px-3">Escudería</th>
+                    <th class="py-3.5 px-3 hidden md:table-cell">Pilotos</th>
+                    <th class="py-3.5 px-3 text-center">Victorias</th>
+                    <th class="py-3.5 px-3 text-right">Diferencia</th>
+                    <th class="py-3.5 pl-3 pr-5 text-right w-56">Puntos</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-line text-sm">
+                  {restOfGrid.map((team) => (
+                    <tr class="hover:bg-muted/40 transition-colors">
+                      <!-- Posición -->
+                      <td class="py-3.5 pl-5 pr-3 font-mono font-bold text-ink-muted">
+                        {team.position}
+                      </td>
+
+                      <!-- Barra equipo + Bandera + Logo opcional + Nombre -->
+                      <td class="py-3.5 px-3">
+                        <div class="flex items-center gap-3">
+                          <span
+                            class="w-1 h-6 rounded-full shrink-0"
+                            style={`background-color: ${team.teamColor};`}
+                          />
+                          {team.flagUrl && (
+                            <img
+                              src={team.flagUrl}
+                              alt={team.nationality}
+                              width="22"
+                              height="15"
+                              loading="lazy"
+                              class="rounded-xs border border-line/60 shrink-0 object-cover"
+                            />
+                          )}
+                          {team.logoUrl && (
+                            <img
+                              src={team.logoUrl}
+                              alt=""
+                              width="22"
+                              height="22"
+                              loading="lazy"
+                              class="w-5 h-5 object-contain shrink-0"
+                            />
+                          )}
+                          <span class="font-bold text-ink truncate">
+                            {team.name}
+                          </span>
+                        </div>
+                      </td>
+
+                      <!-- Pilotos del equipo -->
+                      <td class="py-3.5 px-3 hidden md:table-cell">
+                        <div class="flex items-center gap-1.5">
+                          {team.drivers.map((driver) => (
+                            <span
+                              title={`${driver.familyName}: ${driver.points} pts`}
+                              class="px-2 py-0.5 rounded bg-muted border border-line text-[11px] font-mono text-ink-muted"
+                            >
+                              {driver.code}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+
+                      <!-- Victorias -->
+                      <td class="py-3.5 px-3 text-center font-mono text-ink">
+                        {team.wins}
+                      </td>
+
+                      <!-- Diferencia -->
+                      <td class="py-3.5 px-3 text-right font-mono text-xs text-ink-muted whitespace-nowrap">
+                        {team.gapToLeader} PTS
+                      </td>
+
+                      <!-- Barra proporcional + Puntos -->
+                      <td class="py-3.5 pl-3 pr-5">
+                        <div class="flex items-center justify-end gap-3">
+                          <div class="hidden sm:block w-24 h-1.5 rounded-full bg-muted overflow-hidden">
+                            <div
+                              class="h-full rounded-full bg-f1-cyan"
+                              style={`width: ${Math.max(team.pointsPercent, team.points > 0 ? 4 : 0)}%;`}
+                            />
+                          </div>
+                          <span class="font-mono font-bold text-ink w-16 text-right whitespace-nowrap">
+                            {team.points} <span class="text-xs font-normal text-ink-muted">pts</span>
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+      </>
+    ) : (
+      <div class="bg-surface border border-line rounded-2xl p-8 text-center">
+        <p class="text-ink-muted font-mono text-sm">
+          No se pudo cargar la clasificación de constructores en este momento.
+        </p>
+      </div>
+    )}
+  </main>
+</Layout>
