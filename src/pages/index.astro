@@ -1,10 +1,15 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import CircuitMap from "../components/widgets/CircuitMap.astro";
+import RaceResultsCard from '../components/widgets/RaceResultCard.astro';
 import CircuitWeather from "../components/widgets/CircuitWeather.astro";
-import { getNextRaceData, formatSessionToArgTime } from "../services/f1Api";
+import { getNextRaceData, getLastRaceResults, formatSessionToArgTime } from "../services/f1Api";
 
 const race = await getNextRaceData();
+const [nextRace, lastRace] = await Promise.all([
+  getNextRaceData(),
+  getLastRaceResults(),
+]);
 const telemetry = race?.telemetry;
 ---
 
@@ -83,6 +88,8 @@ const telemetry = race?.telemetry;
               </div>
             </div>
           </div>
+          
+          <RaceResultsCard data={lastRace} />
         </div>
 
         <!-- Columna Derecha (4 cols): Información del GP y Cronograma -->
