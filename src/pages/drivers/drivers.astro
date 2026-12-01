@@ -1,0 +1,261 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getTeamLogoClass } from '../../config/f1Meta';
+import { getDriversData, type DriverProfileCard } from '../../services/f1Api';
+
+const data = await getDriversData();
+const drivers = data?.drivers ?? [];
+
+const goldTextClass =
+  'bg-linear-to-r from-amber-700 via-yellow-600 to-amber-500 dark:from-amber-200 dark:via-yellow-400 dark:to-amber-500 bg-clip-text text-transparent';
+
+function getInitials(driver: DriverProfileCard): string {
+  return `${driver.givenName.charAt(0)}${driver.familyName.charAt(0)}`.toUpperCase();
+}
+---
+
+<Layout title="Pilotos — F1 Hub">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    {data ? (
+      <>
+        <!-- Cabecera + KPIs -->
+        <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="border-l-2 border-f1-red pl-4 py-0.5">
+            <span class="text-xs font-mono uppercase tracking-widest text-ink-muted block mb-1">
+              Temporada {data.season} · Parrilla Oficial
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight text-ink">
+              Pilotos
+            </h1>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Buscador rápido -->
+            <div class="relative flex-1 sm:flex-initial min-w-60">
+              <input
+                type="search"
+                id="driver-search"
+                placeholder="Buscar piloto, # o equipo..."
+                aria-label="Buscar piloto o escudería"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-line text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-f1-cyan transition-colors"
+              />
+            </div>
+
+            <div class="bg-surface border border-line rounded-xl px-4 py-2 text-center min-w-24">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Parrilla
+              </span>
+              <span class="text-lg font-black font-mono text-ink" id="drivers-count">
+                {data.totalDrivers}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Filtros por Escudería -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por escudería">
+          <button
+            type="button"
+            data-team-filter="all"
+            class="team-filter-btn shrink-0 px-3 py-1.5 rounded-lg border text-xs font-mono font-semibold transition-colors cursor-pointer bg-f1-red text-white border-f1-red"
+          >
+            Todos
+          </button>
+          {data.teams.map((team) => (
+            <button
+              type="button"
+              data-team-filter={team.id}
+              class="team-filter-btn shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-muted/60 text-xs font-mono text-ink-muted hover:text-ink transition-colors cursor-pointer"
+            >
+              <span class="w-2 h-2 rounded-full shrink-0" style={`background-color: ${team.color};`} />
+              <span>{team.name}</span>
+            </button>
+          ))}
+        </div>
+
+        <!-- Grilla de Pilotos -->
+        <section
+          aria-label="Listado de pilotos"
+          id="drivers-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          {drivers.map((driver) => (
+            <a
+              href={`/drivers/${driver.driverId}`}
+              data-driver-card
+              data-team-id={driver.constructorId}
+              data-search-text={`${driver.fullName} ${driver.code} ${driver.permanentNumber} ${driver.constructorName} ${driver.nationality}`.toLowerCase()}
+              class:list={[
+                'group relative bg-surface border rounded-2xl overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5',
+                driver.isChampion
+                  ? 'border-amber-500/50 ring-1 ring-amber-400/35'
+                  : 'border-line hover:border-ink-muted/50',
+              ]}
+              style={`background-image: linear-gradient(135deg, transparent 52%, ${driver.teamColor}24 100%);`}
+            >
+              <!-- Barra superior con color del equipo -->
+              <div class="h-1.5 w-full" style={`background-color: ${driver.teamColor};`} />
+
+              <div class="px-5 pt-4 flex items-stretch justify-between gap-3 flex-1">
+                <!-- Columna izquierda: info -->
+                <div class="flex flex-col justify-between pb-4 min-w-0 flex-1">
+                  <div>
+                    <div class="flex items-center gap-2 mb-2">
+                      <span
+                        class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-black border"
+                        style={`background-color: ${driver.teamColor}1A; border-color: ${driver.teamColor}55; color: ${driver.teamColor};`}
+                      >
+                        P{driver.position}
+                      </span>
+
+                      {driver.permanentNumber && (
+                        <span class="text-xs font-mono font-black text-ink-muted">
+                          #{driver.permanentNumber}
+                        </span>
+                      )}
+
+                      {driver.flagUrl && (
+                        <img
+                          src={driver.flagUrl}
+                          alt={driver.nationality}
+                          width="18"
+                          height="12"
+                          loading="lazy"
+                          class="rounded-xs border border-line/60 object-cover"
+                        />
+                      )}
+                    </div>
+
+                    {driver.isChampion && (
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 mb-1.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+                        ★ Campeón {data.season}
+                      </span>
+                    )}
+
+                    <span class="block text-sm text-ink-muted leading-tight truncate">
+                      {driver.givenName}
+                    </span>
+                    <h2
+                      class:list={[
+                        'text-xl sm:text-2xl font-black uppercase tracking-tight leading-tight truncate',
+                        driver.isChampion ? goldTextClass : 'text-ink',
+                      ]}
+                    >
+                      {driver.familyName}
+                    </h2>
+
+                    <!-- Escudería -->
+                    <div class="mt-2 flex items-center gap-2">
+                      {driver.teamLogoUrl && (
+                        <img
+                          src={driver.teamLogoUrl}
+                          alt=""
+                          width="18"
+                          height="18"
+                          loading="lazy"
+                          class:list={['w-4 h-4 object-contain shrink-0', getTeamLogoClass(driver.constructorId)]}
+                        />
+                      )}
+                      <span class="text-xs text-ink-muted truncate">{driver.constructorName}</span>
+                    </div>
+                  </div>
+
+                  <!-- Puntos / Victorias -->
+                  <div class="mt-4 pt-3 border-t border-line/70 flex items-center gap-4 text-xs font-mono">
+                    <div>
+                      <span class="block text-[10px] uppercase text-ink-muted">Puntos</span>
+                      <span class="text-base font-black text-ink">{driver.points}</span>
+                    </div>
+                    <div>
+                      <span class="block text-[10px] uppercase text-ink-muted">Victorias</span>
+                      <span class="text-base font-black text-ink">{driver.wins}</span>
+                    </div>
+                    <span class="ml-auto text-[11px] font-semibold uppercase tracking-wider text-f1-cyan group-hover:translate-x-0.5 transition-transform">
+                      Perfil →
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Columna derecha: foto recortada -->
+                <div class="w-24 sm:w-28 shrink-0 self-end flex items-end justify-end">
+                  {driver.headshotUrl ? (
+                    <img
+                      src={driver.headshotUrl}
+                      alt={driver.fullName}
+                      loading="lazy"
+                      class="w-full h-36 object-contain object-bottom drop-shadow-md select-none pointer-events-none group-hover:scale-[1.03] transition-transform"
+                    />
+                  ) : (
+                    <div class="w-20 h-20 mb-4 rounded-xl bg-muted border border-line flex items-center justify-center font-mono text-xl font-black text-ink-muted">
+                      {getInitials(driver)}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </a>
+          ))}
+        </section>
+
+        <!-- Estado vacío al filtrar -->
+        <div id="drivers-empty" class="hidden bg-surface border border-line rounded-2xl p-8 text-center">
+          <p class="text-ink-muted font-mono text-sm">
+            No se encontraron pilotos con ese filtro.
+          </p>
+        </div>
+      </>
+    ) : (
+      <div class="bg-surface border border-line rounded-2xl p-8 text-center">
+        <p class="text-ink-muted font-mono text-sm">
+          No se pudo cargar la parrilla de pilotos en este momento.
+        </p>
+      </div>
+    )}
+  </main>
+</Layout>
+
+<script>
+  const searchInput = document.querySelector<HTMLInputElement>('#driver-search');
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('.team-filter-btn');
+  const cards = document.querySelectorAll<HTMLElement>('[data-driver-card]');
+  const countEl = document.querySelector<HTMLElement>('#drivers-count');
+  const emptyEl = document.querySelector<HTMLElement>('#drivers-empty');
+
+  let activeTeam = 'all';
+
+  function applyFilters() {
+    const query = (searchInput?.value ?? '').trim().toLowerCase();
+    let visible = 0;
+
+    cards.forEach((card) => {
+      const teamId = card.dataset.teamId ?? '';
+      const text = card.dataset.searchText ?? '';
+      const matchesTeam = activeTeam === 'all' || teamId === activeTeam;
+      const matchesQuery = !query || text.includes(query);
+      const show = matchesTeam && matchesQuery;
+
+      card.classList.toggle('hidden', !show);
+      if (show) visible += 1;
+    });
+
+    if (countEl) countEl.textContent = String(visible);
+    if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+  }
+
+  searchInput?.addEventListener('input', applyFilters);
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTeam = btn.dataset.teamFilter ?? 'all';
+      filterButtons.forEach((b) => {
+        const isActive = b === btn;
+        b.classList.toggle('bg-f1-red', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('border-f1-red', isActive);
+        b.classList.toggle('bg-surface', !isActive);
+        b.classList.toggle('text-ink-muted', !isActive);
+        b.classList.toggle('border-line', !isActive);
+      });
+      applyFilters();
+    });
+  });
+</script>
