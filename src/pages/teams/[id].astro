@@ -1,0 +1,370 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getTeamLogoClass } from '../../config/f1Meta';
+import {
+  getTeamsData,
+  getTeamDetail,
+  type TeamDriverProfile,
+} from '../../services/f1Api';
+
+export async function getStaticPaths() {
+  const teamsData = await getTeamsData();
+  if (!teamsData) return [];
+
+  return teamsData.teams.map((team) => ({
+    params: { id: team.constructorId },
+  }));
+}
+
+const { id } = Astro.params;
+const detail = id ? await getTeamDetail(id) : null;
+
+if (!detail) {
+  return Astro.redirect('/teams/teams');
+}
+
+const { team } = detail;
+
+const goldTextClass =
+  'bg-linear-to-r from-amber-700 via-yellow-600 to-amber-500 dark:from-amber-200 dark:via-yellow-400 dark:to-amber-500 bg-clip-text text-transparent';
+
+function getTeamMonogram(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length >= 2) {
+    return `${words[0].charAt(0)}${words[1].charAt(0)}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+function getDriverInitials(driver: TeamDriverProfile): string {
+  return `${driver.givenName.charAt(0)}${driver.familyName.charAt(0)}`.toUpperCase();
+}
+
+function getContributionPercent(driverPoints: number, teamPoints: number): number {
+  if (teamPoints <= 0) return 0;
+  return Math.round((driverPoints / teamPoints) * 100);
+}
+---
+
+<Layout title={`${team.name} — F1 Hub`}>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Navegación superior -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a
+        href="/teams/teams"
+        class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-ink-muted hover:text-ink transition-colors"
+      >
+        ← Volver a Escuderías
+      </a>
+
+      <a
+        href="/constructors"
+        class="text-xs font-mono uppercase tracking-wider text-f1-cyan hover:underline"
+      >
+        Ver tabla de constructores →
+      </a>
+    </div>
+
+    <!-- Hero de la Escudería -->
+    <section
+      class:list={[
+        'relative bg-surface border rounded-2xl overflow-hidden',
+        team.isChampion ? 'border-amber-500/50 ring-1 ring-amber-400/35' : 'border-line',
+      ]}
+      style={`background-image: linear-gradient(130deg, transparent 50%, ${team.teamColor}24 100%);`}
+    >
+      <div class="h-1.5 w-full" style={`background-color: ${team.teamColor};`} />
+
+      <div class="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex items-start sm:items-center gap-5 min-w-0">
+          <!-- Logo grande o monograma -->
+          <div class="shrink-0">
+            {team.logoUrl ? (
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-muted/60 border border-line p-2.5 flex items-center justify-center overflow-hidden">
+                <img
+                  src={team.logoUrl}
+                  alt={team.name}
+                  class:list={['w-full h-full object-contain', getTeamLogoClass(team.constructorId)]}
+                />
+              </div>
+            ) : (
+              <div
+                class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border flex items-center justify-center font-mono text-2xl font-black"
+                style={`background-color: ${team.teamColor}1A; border-color: ${team.teamColor}55; color: ${team.teamColor};`}
+              >
+                {getTeamMonogram(team.name)}
+              </div>
+            )}
+          </div>
+
+          <div class="min-w-0 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-mono font-black border"
+                style={`background-color: ${team.teamColor}1A; border-color: ${team.teamColor}55; color: ${team.teamColor};`}
+              >
+                P{team.position} Constructores
+              </span>
+
+              {team.isChampion && (
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+                  ★ Campeón {detail.season}
+                </span>
+              )}
+
+              <span class="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                {team.flagUrl && (
+                  <img
+                    src={team.flagUrl}
+                    alt={team.nationality}
+                    width="20"
+                    height="14"
+                    class="rounded-xs border border-line/60 object-cover"
+                  />
+                )}
+                <span>{team.nationality}</span>
+              </span>
+            </div>
+
+            <h1
+              class:list={[
+                'text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none',
+                team.isChampion ? goldTextClass : 'text-ink',
+              ]}
+            >
+              {team.name}
+            </h1>
+
+            <p class="text-xs font-mono uppercase tracking-wider text-ink-muted">
+              Temporada {detail.season} · Actualizado hasta Ronda {detail.round}
+            </p>
+          </div>
+        </div>
+
+        <!-- Botón externo a Wikipedia -->
+        {team.wikiUrl && (
+          <div class="shrink-0">
+            <a
+              href={team.wikiUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-muted/60 hover:bg-muted border border-line text-xs font-mono font-semibold uppercase tracking-wider text-ink transition-colors"
+            >
+              <span>Wikipedia</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        )}
+      </div>
+
+      <!-- Slot opcional del monoplaza si existe en public/cars/ -->
+      {team.carImageUrl && (
+        <div class="px-6 pb-6 flex justify-center border-t border-line/60 pt-5 bg-muted/20">
+          <img
+            src={team.carImageUrl}
+            alt={`Monoplaza ${team.name}`}
+            class="w-full max-w-xl max-h-36 object-contain drop-shadow-md select-none pointer-events-none"
+          />
+        </div>
+      )}
+    </section>
+
+    <!-- KPIs de la temporada -->
+    <section aria-label="Estadísticas de la temporada" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-surface border border-line rounded-xl p-4">
+        <span class="block text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+          Puntos {detail.season}
+        </span>
+        <span class="mt-1 block text-2xl sm:text-3xl font-black font-mono text-ink">
+          {team.points}
+        </span>
+      </div>
+
+      <div class="bg-surface border border-line rounded-xl p-4">
+        <span class="block text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+          Victorias / Podios
+        </span>
+        <span class="mt-1 block text-2xl sm:text-3xl font-black font-mono text-ink">
+          {team.wins}{' '}
+          <span class="text-base font-bold text-ink-muted">/ {detail.podiums}</span>
+        </span>
+      </div>
+
+      <div class="bg-surface border border-line rounded-xl p-4">
+        <span class="block text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+          Poles / Mejor Pos.
+        </span>
+        <span class="mt-1 block text-2xl sm:text-3xl font-black font-mono text-ink">
+          {detail.poles}{' '}
+          <span class="text-base font-bold text-f1-cyan">
+            / {detail.bestFinish ? `P${detail.bestFinish}` : '—'}
+          </span>
+        </span>
+      </div>
+
+      <div class="bg-surface border border-line rounded-xl p-4">
+        <span class="block text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+          GPs en Puntos
+        </span>
+        <span class="mt-1 block text-2xl sm:text-3xl font-black font-mono text-ink">
+          {detail.racesScored}{' '}
+          <span class="text-base font-bold text-ink-muted">/ {detail.round}</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Alineación y aporte de puntos -->
+    <section aria-label="Alineación de pilotos" class="space-y-4">
+      <div class="border-l-2 border-f1-red pl-3.5">
+        <h2 class="text-lg sm:text-xl font-black uppercase tracking-tight text-ink">
+          Alineación de Pilotos
+        </h2>
+        <p class="text-xs text-ink-muted">
+          Rendimiento individual y porcentaje de aporte al total de la escudería
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {team.drivers.map((driver) => {
+          const share = getContributionPercent(driver.points, team.points);
+
+          return (
+            <article class="bg-surface border border-line rounded-2xl overflow-hidden flex flex-col justify-between">
+              <div class="flex items-stretch justify-between px-5 pt-5 gap-4">
+                <div class="flex flex-col justify-between pb-4 min-w-0 flex-1">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      {driver.permanentNumber && (
+                        <span
+                          class="text-sm font-mono font-black"
+                          style={`color: ${team.teamColor};`}
+                        >
+                          #{driver.permanentNumber}
+                        </span>
+                      )}
+                      {driver.flagUrl && (
+                        <img
+                          src={driver.flagUrl}
+                          alt=""
+                          width="20"
+                          height="14"
+                          loading="lazy"
+                          class="rounded-xs border border-line/60 object-cover"
+                        />
+                      )}
+                      <span class="text-xs font-mono text-ink-muted">P{driver.position}</span>
+                    </div>
+
+                    <span class="block text-sm text-ink-muted leading-tight">
+                      {driver.givenName}
+                    </span>
+                    <h3 class="text-2xl font-black uppercase tracking-tight text-ink truncate">
+                      {driver.familyName}
+                    </h3>
+                  </div>
+
+                  <!-- Barra de aporte al equipo -->
+                  <div class="mt-4 space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-mono">
+                      <span class="text-ink-muted">Aporte al equipo</span>
+                      <span class="font-bold text-ink">
+                        {driver.points} pts ({share}%)
+                      </span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div
+                        class="h-full rounded-full"
+                        style={`width: ${share}%; background-color: ${team.teamColor};`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Foto recortada -->
+                <div class="w-24 sm:w-28 shrink-0 self-end flex items-end justify-end">
+                  {driver.headshotUrl ? (
+                    <img
+                      src={driver.headshotUrl}
+                      alt={driver.fullName}
+                      loading="lazy"
+                      class="w-full h-36 object-contain object-bottom drop-shadow-md select-none pointer-events-none"
+                    />
+                  ) : (
+                    <div class="w-20 h-20 mb-4 rounded-xl bg-muted border border-line flex items-center justify-center font-mono text-xl font-black text-ink-muted">
+                      {getDriverInitials(driver)}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- Últimas carreras del equipo -->
+    {detail.recentRaces.length > 0 && (
+      <section aria-label="Últimas carreras de la escudería" class="space-y-4">
+        <div class="border-l-2 border-f1-red pl-3.5">
+          <h2 class="text-lg sm:text-xl font-black uppercase tracking-tight text-ink">
+            Últimas Carreras
+          </h2>
+          <p class="text-xs text-ink-muted">
+            Resultados recientes y puntos sumados por fecha
+          </p>
+        </div>
+
+        <div class="bg-surface border border-line rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-line bg-muted/40 text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+                  <th class="py-3 pl-5 pr-3 w-16">Ronda</th>
+                  <th class="py-3 px-3">Gran Premio</th>
+                  <th class="py-3 px-3">Resultados</th>
+                  <th class="py-3 pl-3 pr-5 text-right w-24">Puntos</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line text-sm">
+                {detail.recentRaces.map((race) => (
+                  <tr class="hover:bg-muted/40 transition-colors">
+                    <td class="py-3 pl-5 pr-3 font-mono font-bold text-ink-muted">
+                      R{race.round}
+                    </td>
+                    <td class="py-3 px-3 font-semibold text-ink">
+                      {race.raceName}
+                    </td>
+                    <td class="py-3 px-3">
+                      <div class="flex flex-wrap items-center gap-2">
+                        {race.finishes.map((f) => (
+                          <span
+                            class:list={[
+                              'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-xs font-mono',
+                              !f.finished
+                                ? 'bg-red-500/10 border-red-500/30 text-f1-red'
+                                : f.positionText === '1'
+                                  ? 'bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300 font-bold'
+                                  : 'bg-muted border-line text-ink',
+                            ]}
+                          >
+                            <span class="font-bold">{f.code}</span>
+                            <span>{f.finished ? `P${f.positionText}` : 'DNF'}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td class="py-3 pl-3 pr-5 text-right font-mono font-bold whitespace-nowrap">
+                      <span class:list={[race.totalPoints > 0 ? 'text-f1-cyan' : 'text-ink-muted']}>
+                        {race.totalPoints > 0 ? `+${race.totalPoints}` : '0'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    )}
+  </main>
+</Layout>

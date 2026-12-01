@@ -743,6 +743,34 @@ interface JolpicaRaceResultRaw {
 
 let cachedLastRace: { data: LastRaceResultsData; expiresAt: number } | null = null;
 
+function parseRaceFinish(status: string, positionText: string, time?: string) {
+  const normalized = status.trim().toLowerCase();
+  const isClassified =
+    normalized === 'finished' ||
+    normalized === 'lapped' ||
+    normalized.startsWith('+') ||
+    /^\d+$/.test(positionText);
+
+  if (isClassified) {
+    return {
+      finished: true,
+      label: time ?? (normalized === 'lapped' ? '+1 Lap' : status),
+    };
+  }
+
+  const nonFinishMap: Record<string, string> = {
+    D: 'DSQ',
+    W: 'DNS',
+    N: 'DNS',
+    E: 'EX',
+  };
+
+  return {
+    finished: false,
+    label: nonFinishMap[positionText] ?? 'DNF',
+  };
+}
+
 export async function getLastRaceResults(): Promise<LastRaceResultsData | null> {
   if (!import.meta.env.DEV && cachedLastRace && Date.now() < cachedLastRace.expiresAt) {
     return cachedLastRace.data;
@@ -761,8 +789,11 @@ export async function getLastRaceResults(): Promise<LastRaceResultsData | null> 
       const position = Number(item.position);
       const grid = Number(item.grid);
       const code = (item.Driver.code ?? item.Driver.familyName.slice(0, 3)).toUpperCase();
-      const finished = item.status === 'Finished' || item.status.startsWith('+');
-      const timeOrStatus = item.Time?.time ?? (finished ? item.status : 'DNF');
+      const { finished, label: timeOrStatus } = parseRaceFinish(
+        item.status,
+        item.positionText,
+        item.Time?.time
+      );
       const isFastestLap = item.FastestLap?.rank === '1';
 
       if (isFastestLap && item.FastestLap?.Time?.time) {
@@ -835,6 +866,7 @@ export interface ConstructorStandingItem {
   name: string;
   nationality: string;
   flagUrl: string | null;
+  wikiUrl: string | null;
   teamColor: string;
   logoUrl: string | null;
   drivers: ConstructorDriverSummary[];
@@ -857,6 +889,7 @@ interface JolpicaConstructorStandingRaw {
     constructorId: string;
     name: string;
     nationality: string;
+    url?: string;
   };
 }
 
@@ -980,6 +1013,7 @@ export async function getConstructorStandings(): Promise<ConstructorStandingsDat
         name,
         nationality: translateNationality(item.Constructor.nationality),
         flagUrl: getFlagUrl(item.Constructor.nationality),
+        wikiUrl: item.Constructor.url ?? null,
         teamColor: getTeamColor(constructorId),
         logoUrl,
         drivers: driversByTeam.get(constructorId) ?? [],
@@ -1026,6 +1060,7 @@ export interface TeamProfile {
   name: string;
   nationality: string;
   flagUrl: string | null;
+  wikiUrl: string | null;
   teamColor: string;
   logoUrl: string | null;
   carImageUrl: string | null;
@@ -1101,6 +1136,7 @@ export async function getTeamsData(): Promise<TeamsPageData | null> {
         name: team.name,
         nationality: team.nationality,
         flagUrl: team.flagUrl,
+        wikiUrl: team.wikiUrl,
         teamColor: team.teamColor,
         logoUrl: team.logoUrl,
         carImageUrl,
@@ -1124,5 +1160,134 @@ export async function getTeamsData(): Promise<TeamsPageData | null> {
   } catch (error) {
     console.error('Error obteniendo datos de equipos:', error);
     return null;
+  }
+}
+
+export interface TeamRaceDriverFinish {
+  code: string;
+  positionText: string;
+  points: number;
+  finished: boolean;
+}
+
+export interface TeamRaceSummary {
+  round: number;
+  raceName: string;
+  date: string;
+  totalPoints: number;
+  finishes: TeamRaceDriverFinish[];
+}
+
+export interface TeamDetailData {
+  season: string;
+  round: number;
+  team: TeamProfile;
+  podiums: number;
+  poles: number;
+  bestFinish: number | null;
+  racesScored: number;
+  recentRaces: TeamRaceSummary[];
+}
+
+interface JolpicaTeamRaceRaw {
+  round: string;
+  raceName: string;
+  date: string;
+  Results?: Array<{
+    position: string;
+    positionText: string;
+    points: string;
+    grid: string;
+    status: string;
+    Driver: {
+      code?: string;
+      familyName: string;
+    };
+  }>;
+}
+
+const cachedTeamDetails = new Map<string, { data: TeamDetailData; expiresAt: number }>();
+
+export async function getTeamDetail(constructorId: string): Promise<TeamDetailData | null> {
+  const cached = cachedTeamDetails.get(constructorId);
+  if (!import.meta.env.DEV && cached && Date.now() < cached.expiresAt) {
+    return cached.data;
+  }
+
+  try {
+    const [teamsData, resultsRes] = await Promise.all([
+      getTeamsData(),
+      fetchJolpica(
+        `https://api.jolpi.ca/ergast/f1/current/constructors/${encodeURIComponent(constructorId)}/results.json?limit=100`
+      ),
+    ]);
+
+    const team = teamsData?.teams.find((t) => t.constructorId === constructorId);
+    if (!teamsData || !team) return null;
+
+    const resultsJson = await resultsRes.json();
+    const rawRaces: JolpicaTeamRaceRaw[] = resultsJson?.MRData?.RaceTable?.Races ?? [];
+
+    let podiums = 0;
+    let poles = 0;
+    let bestFinish: number | null = null;
+    let racesScored = 0;
+
+    const raceSummaries: TeamRaceSummary[] = rawRaces.map((race) => {
+      const results = race.Results ?? [];
+      let totalPoints = 0;
+
+      const finishes: TeamRaceDriverFinish[] = results.map((r) => {
+        const pos = Number(r.position);
+        const pts = Number(r.points);
+        const grid = Number(r.grid);
+        const { finished } = parseRaceFinish(r.status, r.positionText);
+
+        totalPoints += pts;
+        if (pos >= 1 && pos <= 3) podiums += 1;
+        if (grid === 1) poles += 1;
+        if (pos > 0 && (bestFinish === null || pos < bestFinish)) {
+          bestFinish = pos;
+        }
+
+        return {
+          code: (r.Driver.code ?? r.Driver.familyName.slice(0, 3)).toUpperCase(),
+          positionText: r.positionText,
+          points: pts,
+          finished,
+        };
+      });
+
+      if (totalPoints > 0) racesScored += 1;
+
+      return {
+        round: Number(race.round),
+        raceName: race.raceName,
+        date: race.date,
+        totalPoints,
+        finishes,
+      };
+    });
+
+    const detail: TeamDetailData = {
+      season: teamsData.season,
+      round: teamsData.round,
+      team,
+      podiums,
+      poles,
+      bestFinish,
+      racesScored,
+      recentRaces: raceSummaries.reverse().slice(0, 6),
+    };
+
+    cachedTeamDetails.set(constructorId, {
+      data: detail,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    });
+
+    return detail;
+  } catch (error) {
+    console.error(`Error obteniendo detalle del equipo ${constructorId}:`, error);
+    return cached?.data ?? null;
   }
 }

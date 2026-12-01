@@ -7,9 +7,6 @@ import { getTeamLogoClass } from '../../config/f1Meta';
 const teamsData = await getTeamsData();
 const teams = teamsData?.teams ?? [];
 
-const goldTextClass =
-  'bg-linear-to-r from-amber-700 via-yellow-600 to-amber-500 dark:from-amber-200 dark:via-yellow-400 dark:to-amber-500 bg-clip-text text-transparent';
-
 function getTeamMonogram(team: TeamProfile): string {
   const words = team.name.trim().split(/\s+/);
   if (words.length >= 2) {
@@ -211,10 +208,10 @@ function getDriverInitials(driver: TeamDriverProfile): string {
                   </div>
 
                   <a
-                    href="/constructors"
+                    href={`/teams/${team.constructorId}`}
                     class="text-[11px] font-semibold uppercase tracking-wider text-f1-cyan hover:underline"
                   >
-                    Ver en tabla →
+                    Ver equipo →
                   </a>
                 </div>
               </div>
