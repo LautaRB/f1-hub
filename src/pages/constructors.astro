@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getConstructorStandings, type ConstructorStandingItem } from '../services/f1Api';
+import { getTeamLogoClass } from '../config/f1Meta';
 
 const championship = await getConstructorStandings();
 const standings = championship?.standings ?? [];
@@ -188,11 +189,15 @@ function getTeamMonogram(team: ConstructorStandingItem): string {
                     <!-- Logo local o monograma con color oficial -->
                     <div class="shrink-0">
                       {team.logoUrl ? (
-                        <div class="w-14 h-14 rounded-xl bg-muted/60 border border-line p-2 flex items-center justify-center">
+                        <div class="w-14 h-14 rounded-xl bg-muted/60 border border-line p-1.5 flex items-center justify-center overflow-hidden">
                           <img
                             src={team.logoUrl}
                             alt={team.name}
-                            class="w-full h-full object-contain"
+                            loading="lazy"
+                            class:list={[
+                              'w-full h-full object-contain',
+                              getTeamLogoClass(team.constructorId),
+                            ]}
                           />
                         </div>
                       ) : (

@@ -43,6 +43,12 @@ const NATIONALITY_TO_ISO: Record<string, string> = {
   American: 'us',
 };
 
+const TEAM_LOGO_STYLE: Record<string, string> = {
+  aston_martin: 'scale-125',
+  cadillac: 'scale-125',
+  // 'scale-110 translate-y-0.5',
+};
+
 export function getTeamColor(constructorId: string): string {
   return TEAM_COLORS[constructorId.toLowerCase()] ?? '#64748B';
 }
@@ -58,4 +64,8 @@ export function getCountryNameEs(nationality: string): string {
   const isoCode = NATIONALITY_TO_ISO[nationality];
   if (!isoCode) return nationality;
   return regionNamesEs.of(isoCode.toUpperCase()) ?? nationality;
+}
+
+export function getTeamLogoClass(constructorId: string): string {
+  return TEAM_LOGO_STYLE[constructorId] ?? '';
 }
