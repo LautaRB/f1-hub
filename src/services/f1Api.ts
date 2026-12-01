@@ -1006,3 +1006,123 @@ export async function getConstructorStandings(): Promise<ConstructorStandingsDat
     return cachedConstructorStandings?.data ?? null;
   }
 }
+
+export interface TeamDriverProfile {
+  driverId: string;
+  code: string;
+  permanentNumber: string;
+  givenName: string;
+  familyName: string;
+  fullName: string;
+  flagUrl: string | null;
+  headshotUrl: string | null;
+  position: number;
+  points: number;
+  wins: number;
+}
+
+export interface TeamProfile {
+  constructorId: string;
+  name: string;
+  nationality: string;
+  flagUrl: string | null;
+  teamColor: string;
+  logoUrl: string | null;
+  carImageUrl: string | null;
+  position: number;
+  points: number;
+  wins: number;
+  isChampion: boolean;
+  drivers: TeamDriverProfile[];
+}
+
+export interface TeamsPageData {
+  season: string;
+  round: number;
+  totalTeams: number;
+  totalDrivers: number;
+  teams: TeamProfile[];
+}
+
+// async function getLocalCarImages(): Promise<TeamCarProfile | null> {
+//   const map = new Map<string, string>();
+//   try {
+//     const dir = path.join(process.cwd(), 'public', 'cars');
+//     const files = await readdir(dir);
+
+//     for (const file of files) {
+//       if (!/\.(png|webp|avif|svg|jpg|jpeg)$/i.test(file)) continue;
+//       const key = normalizeKey(file.replace(/\.[^.]+$/, ''));
+//       map.set(key, `/cars/${file}`);
+//     }
+//   } catch {
+//     Si no existe public/cars, la tarjeta se adapta sin espacio vacío
+//   }
+//   return map;
+// }
+
+export async function getTeamsData(): Promise<TeamsPageData | null> {
+  try {
+    const [constructorsData, driversData, /*localCars*/] = await Promise.all([
+      getConstructorStandings(),
+      getDriverStandings(),
+      //getLocalCarImages(),
+    ]);
+
+    if (!constructorsData) return null;
+
+    const driversByConstructor = new Map<string, TeamDriverProfile[]>();
+    for (const d of driversData?.standings ?? []) {
+      const list = driversByConstructor.get(d.constructorId) ?? [];
+      list.push({
+        driverId: d.driverId,
+        code: d.code,
+        permanentNumber: d.permanentNumber,
+        givenName: d.givenName,
+        familyName: d.familyName,
+        fullName: d.fullName,
+        flagUrl: d.flagUrl,
+        headshotUrl: d.headshotUrl,
+        position: d.position,
+        points: d.points,
+        wins: d.wins,
+      });
+      driversByConstructor.set(d.constructorId, list);
+    }
+
+    const teams: TeamProfile[] = constructorsData.standings.map((team) => {
+      const carImageUrl =
+        // localCars.get(normalizeKey(team.constructorId)) ??
+        // localCars.get(normalizeKey(team.name)) ??
+        null;
+
+      return {
+        constructorId: team.constructorId,
+        name: team.name,
+        nationality: team.nationality,
+        flagUrl: team.flagUrl,
+        teamColor: team.teamColor,
+        logoUrl: team.logoUrl,
+        carImageUrl,
+        position: team.position,
+        points: team.points,
+        wins: team.wins,
+        isChampion: team.isChampion,
+        drivers: driversByConstructor.get(team.constructorId) ?? [],
+      };
+    });
+
+    const totalDrivers = teams.reduce((acc, team) => acc + team.drivers.length, 0);
+
+    return {
+      season: constructorsData.season,
+      round: constructorsData.round,
+      totalTeams: teams.length,
+      totalDrivers,
+      teams,
+    };
+  } catch (error) {
+    console.error('Error obteniendo datos de equipos:', error);
+    return null;
+  }
+}
