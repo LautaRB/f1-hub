@@ -10,7 +10,7 @@ export const TEAM_COLORS: Record<string, string> = {
   racing_bulls: '#6692FF',
   sauber: '#52E252',
   audi: '#D10A11',
-  haas: '#B6BABD',
+  haas: '#6B7280',
   cadillac: '#C5A059',
 };
 

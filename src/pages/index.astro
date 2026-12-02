@@ -3,7 +3,6 @@ import Layout from "../layouts/Layout.astro";
 import CircuitMap from "../components/widgets/CircuitMap.astro";
 import RaceResultsCard from '../components/widgets/RaceResultCard.astro';
 import CircuitWeather from "../components/widgets/CircuitWeather.astro";
-import SectorLegend from '../components/widgets/SectorLegend.astro';
 import { getNextRaceData, getLastRaceResults, formatSessionToArgTime } from "../services/f1Api";
 
 const race = await getNextRaceData();
@@ -44,7 +43,6 @@ const telemetry = race?.telemetry;
             circuitName={race.circuit.circuitName}
             topSpeed={telemetry.topSpeed}
           />
-          <SectorLegend class="mt-3" />
 
           <!-- 4 Cajas Inferiores de Métricas (Ajustado a grid-cols-4) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
