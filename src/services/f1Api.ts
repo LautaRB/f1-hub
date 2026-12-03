@@ -1085,29 +1085,31 @@ export interface TeamsPageData {
   teams: TeamProfile[];
 }
 
-// async function getLocalCarImages(): Promise<TeamCarProfile | null> {
-//   const map = new Map<string, string>();
-//   try {
-//     const dir = path.join(process.cwd(), 'public', 'cars');
-//     const files = await readdir(dir);
+type TeamCarMap = Map<string, string>;
 
-//     for (const file of files) {
-//       if (!/\.(png|webp|avif|svg|jpg|jpeg)$/i.test(file)) continue;
-//       const key = normalizeKey(file.replace(/\.[^.]+$/, ''));
-//       map.set(key, `/cars/${file}`);
-//     }
-//   } catch {
-//     Si no existe public/cars, la tarjeta se adapta sin espacio vacío
-//   }
-//   return map;
-// }
+async function getLocalCarImages(): Promise<TeamCarMap> {
+  const map: TeamCarMap = new Map();
+  try {
+    const dir = path.join(process.cwd(), 'public', 'teams', 'cars');
+    const files = await readdir(dir);
+
+    for (const file of files) {
+      if (!/\.(png|webp|avif|svg|jpg|jpeg)$/i.test(file)) continue;
+      const key = normalizeKey(file.replace(/\.[^.]+$/, ''));
+      map.set(key, `/teams/cars/${file}`);
+    }
+  } catch {
+    // Si no existe public/teams/cars, la tarjeta se adapta sin espacio vacío
+  }
+  return map;
+}
 
 export async function getTeamsData(): Promise<TeamsPageData | null> {
   try {
-    const [constructorsData, driversData, /*localCars*/] = await Promise.all([
+    const [constructorsData, driversData, localCars] = await Promise.all([
       getConstructorStandings(),
       getDriverStandings(),
-      //getLocalCarImages(),
+      getLocalCarImages(),
     ]);
 
     if (!constructorsData) return null;
@@ -1133,8 +1135,8 @@ export async function getTeamsData(): Promise<TeamsPageData | null> {
 
     const teams: TeamProfile[] = constructorsData.standings.map((team) => {
       const carImageUrl =
-        // localCars.get(normalizeKey(team.constructorId)) ??
-        // localCars.get(normalizeKey(team.name)) ??
+        localCars.get(normalizeKey(team.constructorId)) ??
+        localCars.get(normalizeKey(team.name)) ??
         null;
 
       return {
