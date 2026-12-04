@@ -1557,3 +1557,237 @@ export async function getDriverDetail(driverId: string): Promise<DriverDetailDat
     return cached?.data ?? null;
   }
 }
+export interface CalendarSessionItem {
+  name: string;
+  date: string;
+  time: string;
+  formattedArg: string;
+  isMain?: boolean;
+}
+
+export interface CalendarRaceWinner {
+  driverId: string;
+  code: string;
+  familyName: string;
+  fullName: string;
+  constructorId: string;
+  constructorName: string;
+  teamColor: string;
+}
+
+export interface CalendarRaceItem {
+  round: number;
+  season: string;
+  raceName: string;
+  date: string;
+  time: string;
+  dateRangeLabel: string;
+  raceTimeArg: string;
+  hasSprint: boolean;
+  status: 'completed' | 'next' | 'upcoming';
+  circuitId: string;
+  circuitName: string;
+  locality: string;
+  country: string;
+  countryEs: string;
+  flagUrl: string | null;
+  svgPath: string | null;
+  sessions: CalendarSessionItem[];
+  winner: CalendarRaceWinner | null;
+}
+
+export interface CalendarPageData {
+  season: string;
+  totalRounds: number;
+  completedCount: number;
+  upcomingCount: number;
+  sprintCount: number;
+  progressPercent: number;
+  nextRound: number | null;
+  races: CalendarRaceItem[];
+}
+
+interface JolpicaSessionRaw {
+  date: string;
+  time?: string;
+}
+
+interface JolpicaCalendarRaceRaw {
+  season: string;
+  round: string;
+  raceName: string;
+  date: string;
+  time?: string;
+  Circuit: JolpicaCircuitRaw;
+  FirstPractice?: JolpicaSessionRaw;
+  SecondPractice?: JolpicaSessionRaw;
+  ThirdPractice?: JolpicaSessionRaw;
+  SprintQualifying?: JolpicaSessionRaw;
+  Sprint?: JolpicaSessionRaw;
+  Qualifying?: JolpicaSessionRaw;
+}
+
+interface JolpicaWinnerRaceRaw {
+  round: string;
+  Results?: Array<{
+    Driver: {
+      driverId: string;
+      code?: string;
+      givenName: string;
+      familyName: string;
+    };
+    Constructor: {
+      constructorId: string;
+      name: string;
+    };
+  }>;
+}
+
+let cachedCalendar: { data: CalendarPageData; expiresAt: number } | null = null;
+
+function formatWeekendRange(startDateStr: string, endDateStr: string): string {
+  const start = new Date(`${startDateStr}T12:00:00Z`);
+  const end = new Date(`${endDateStr}T12:00:00Z`);
+
+  const dayFmt = new Intl.DateTimeFormat('es-AR', { day: '2-digit', timeZone: 'UTC' });
+  const monthFmt = new Intl.DateTimeFormat('es-AR', { month: 'short', timeZone: 'UTC' });
+
+  const startDay = dayFmt.format(start);
+  const endDay = dayFmt.format(end);
+  const startMonth = monthFmt.format(start).replace('.', '').toUpperCase();
+  const endMonth = monthFmt.format(end).replace('.', '').toUpperCase();
+
+  if (startDateStr === endDateStr) return `${endDay} ${endMonth}`;
+  if (startMonth === endMonth) return `${startDay}–${endDay} ${endMonth}`;
+  return `${startDay} ${startMonth} – ${endDay} ${endMonth}`;
+}
+
+export async function getCalendarData(): Promise<CalendarPageData | null> {
+  if (!import.meta.env.DEV && cachedCalendar && Date.now() < cachedCalendar.expiresAt) {
+    return cachedCalendar.data;
+  }
+
+  try {
+    const [scheduleRes, winnersRes, svgFiles] = await Promise.all([
+      fetchJolpica('https://api.jolpi.ca/ergast/f1/current.json'),
+      fetchJolpica('https://api.jolpi.ca/ergast/f1/current/results/1.json?limit=50').catch(() => null),
+      getLocalCircuitSvgs(),
+    ]);
+
+    const scheduleJson = await scheduleRes.json();
+    const rawRaces: JolpicaCalendarRaceRaw[] = scheduleJson?.MRData?.RaceTable?.Races ?? [];
+    if (rawRaces.length === 0) return null;
+
+    // Mapa de ganadores por ronda (un solo request para toda la temporada)
+    const winnersByRound = new Map<number, CalendarRaceWinner>();
+    if (winnersRes?.ok) {
+      const winnersJson = await winnersRes.json();
+      const rawWinners: JolpicaWinnerRaceRaw[] = winnersJson?.MRData?.RaceTable?.Races ?? [];
+
+      for (const r of rawWinners) {
+        const win = r.Results?.[0];
+        if (!win) continue;
+        const code = (win.Driver.code ?? win.Driver.familyName.slice(0, 3)).toUpperCase();
+        winnersByRound.set(Number(r.round), {
+          driverId: win.Driver.driverId,
+          code,
+          familyName: win.Driver.familyName,
+          fullName: `${win.Driver.givenName} ${win.Driver.familyName}`,
+          constructorId: win.Constructor.constructorId,
+          constructorName: win.Constructor.name,
+          teamColor: getTeamColor(win.Constructor.constructorId),
+        });
+      }
+    }
+
+    const now = Date.now();
+    let nextAssigned = false;
+    let nextRound: number | null = null;
+
+    const races: CalendarRaceItem[] = rawRaces.map((race) => {
+      const round = Number(race.round);
+      const raceTime = race.time || '14:00:00Z';
+      const raceTimestamp = new Date(`${race.date}T${raceTime}`).getTime();
+      const winner = winnersByRound.get(round) ?? null;
+      const isCompleted = Boolean(winner) || raceTimestamp + 4 * 60 * 60 * 1000 < now;
+
+      let status: CalendarRaceItem['status'] = 'upcoming';
+      if (isCompleted) {
+        status = 'completed';
+      } else if (!nextAssigned) {
+        status = 'next';
+        nextAssigned = true;
+        nextRound = round;
+      }
+
+      const sessions: CalendarSessionItem[] = [];
+      const pushSession = (name: string, s?: JolpicaSessionRaw, isMain = false) => {
+        if (!s?.date) return;
+        const t = s.time || '14:00:00Z';
+        sessions.push({
+          name,
+          date: s.date,
+          time: t,
+          formattedArg: formatSessionToArgTime(s.date, t),
+          isMain,
+        });
+      };
+
+      pushSession('Práctica 1', race.FirstPractice);
+      pushSession('Práctica 2', race.SecondPractice);
+      pushSession('Práctica 3', race.ThirdPractice);
+      pushSession('Sprint Qualy', race.SprintQualifying);
+      pushSession('Sprint', race.Sprint);
+      pushSession('Clasificación', race.Qualifying);
+      pushSession('Carrera', { date: race.date, time: raceTime }, true);
+
+      const startDate = sessions[0]?.date ?? race.date;
+
+      return {
+        round,
+        season: race.season,
+        raceName: race.raceName,
+        date: race.date,
+        time: raceTime,
+        dateRangeLabel: formatWeekendRange(startDate, race.date),
+        raceTimeArg: formatSessionToArgTime(race.date, raceTime),
+        hasSprint: Boolean(race.Sprint),
+        status,
+        circuitId: race.Circuit.circuitId,
+        circuitName: race.Circuit.circuitName,
+        locality: race.Circuit.Location.locality,
+        country: race.Circuit.Location.country,
+        countryEs: translateNationality(race.Circuit.Location.country),
+        flagUrl: getFlagUrl(race.Circuit.Location.country),
+        svgPath: getLatestCircuitSvg(race.Circuit.circuitId) || findSvgForCircuit(race.Circuit, svgFiles),
+        sessions,
+        winner,
+      };
+    });
+
+    const completedCount = races.filter((r) => r.status === 'completed').length;
+    const sprintCount = races.filter((r) => r.hasSprint).length;
+    const totalRounds = races.length;
+
+    const result: CalendarPageData = {
+      season: rawRaces[0].season,
+      totalRounds,
+      completedCount,
+      upcomingCount: totalRounds - completedCount,
+      sprintCount,
+      progressPercent: Math.round((completedCount / totalRounds) * 100),
+      nextRound,
+      races,
+    };
+
+    cachedCalendar = {
+      data: result,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    };
+
+    return result;
+  } catch (error) {
+    console.error('Error obteniendo calendario de la temporada:', error);
+    return cachedCalendar?.data ?? null;
+  }
+}
