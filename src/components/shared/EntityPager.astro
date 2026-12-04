@@ -1,0 +1,72 @@
+---
+import type { EntityNavLink } from '../../services/f1Api';
+
+interface Props {
+  basePath: string; // '/teams' o '/drivers'
+  prev: EntityNavLink | null;
+  next: EntityNavLink | null;
+}
+
+const { basePath, prev, next } = Astro.props;
+---
+
+{(prev || next) && (
+  <nav
+  aria-label="Navegación rápida"
+  class="pointer-events-none fixed inset-y-0 left-0 right-0 z-40 flex items-center justify-between">
+    {/* Botón Anterior (Izquierda) */}
+    {prev ? (
+      <a
+        href={`${basePath}/${prev.id}`}
+        data-pager-prev
+        title={`Anterior: ${prev.label} (${prev.meta})`}
+        class="pointer-events-auto group relative flex h-14 w-8 sm:h-20 sm:w-12 items-center justify-start rounded-r-full border border-l-0 border-line bg-surface/85 shadow-md backdrop-blur-xs transition-all hover:w-10 sm:hover:w-16 hover:bg-surface"
+      >
+        <span aria-hidden="true" class="ml-2 sm:ml-3 text-lg sm:text-xl font-bold text-f1-cyan group-hover:-translate-x-0.5 transition-transform">
+          ‹
+        </span>
+        
+        {/* Tooltip con color de escudería */}
+        <span class="absolute left-full ml-3 pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all bg-surface border border-line text-[11px] font-mono font-bold py-1.5 px-3 rounded-lg shadow-md whitespace-nowrap hidden sm:flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full" style={`background-color: ${prev.color};`} />
+          <span class="text-ink-muted">{prev.meta}</span>
+          <span class="text-ink">{prev.label}</span>
+        </span>
+      </a>
+    ) : <div />}
+
+    {/* Botón Siguiente (Derecha) */}
+    {next ? (
+      <a
+        href={`${basePath}/${next.id}`}
+        data-pager-next
+        title={`Siguiente: ${next.label} (${next.meta})`}
+        class="pointer-events-auto group relative flex h-14 w-8 sm:h-20 sm:w-12 items-center justify-end rounded-l-full border border-r-0 border-line bg-surface/85 shadow-md backdrop-blur-xs transition-all hover:w-10 sm:hover:w-16 hover:bg-surface"
+      >
+        {/* Tooltip con color de escudería */}
+        <span class="absolute right-full mr-3 pointer-events-none opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all bg-surface border border-line text-[11px] font-mono font-bold py-1.5 px-3 rounded-lg shadow-md whitespace-nowrap hidden sm:flex items-center gap-2">
+          <span class="text-ink">{next.label}</span>
+          <span class="text-ink-muted">{next.meta}</span>
+          <span class="w-1.5 h-1.5 rounded-full" style={`background-color: ${next.color};`} />
+        </span>
+
+        <span aria-hidden="true" class="mr-2 sm:mr-3 text-lg sm:text-xl font-bold text-f1-cyan group-hover:translate-x-0.5 transition-transform">
+          ›
+        </span>
+      </a>
+    ) : <div />}
+  </nav>
+)}
+
+<script>
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === 'ArrowLeft') {
+      document.querySelector<HTMLAnchorElement>('[data-pager-prev]')?.click();
+    } else if (e.key === 'ArrowRight') {
+      document.querySelector<HTMLAnchorElement>('[data-pager-next]')?.click();
+    }
+  });
+</script>
