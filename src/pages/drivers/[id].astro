@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { getTeamLogoClass } from '../../config/f1Meta';
 import { getDriversData, getDriverDetail } from '../../services/f1Api';
 import EntityBio from '../../components/shared/EntityBio.astro';
+import EntityPager from '../../components/shared/EntityPager.astro';
 
 export async function getStaticPaths() {
   const data = await getDriversData();
@@ -54,6 +55,8 @@ const birthInfo = formatBirthInfo(driver.dateOfBirth);
       >
         ← Volver a Pilotos
       </a>
+
+      <EntityPager basePath="/drivers" prev={detail.prev} next={detail.next} />
 
       <a
         href={`/teams/${driver.constructorId}`}

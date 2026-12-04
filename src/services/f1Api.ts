@@ -1172,6 +1172,13 @@ export async function getTeamsData(): Promise<TeamsPageData | null> {
   }
 }
 
+export interface EntityNavLink {
+  id: string;
+  label: string;
+  meta: string; // Ej: "P1"
+  color: string;
+}
+
 export interface TeamRaceDriverFinish {
   code: string;
   positionText: string;
@@ -1197,6 +1204,8 @@ export interface TeamDetailData {
   racesScored: number;
   recentRaces: TeamRaceSummary[];
   bio: WikiSummary | null;
+  prev: EntityNavLink | null;
+  next: EntityNavLink | null;
 }
 
 interface JolpicaTeamRaceRaw {
@@ -1232,7 +1241,14 @@ export async function getTeamDetail(constructorId: string): Promise<TeamDetailDa
       ),
     ]);
 
-    const team = teamsData?.teams.find((t) => t.constructorId === constructorId);
+    const teams = teamsData?.teams ?? [];
+    const currentIndex = teams.findIndex((t) => t.constructorId === constructorId);
+    if (!teamsData || currentIndex === -1) return null;
+
+    const team = teams[currentIndex];
+    const prevTeam = teams.length > 1 ? teams[(currentIndex - 1 + teams.length) % teams.length] : null;
+    const nextTeam = teams.length > 1 ? teams[(currentIndex + 1) % teams.length] : null;
+
     if (!teamsData || !team) return null;
 
     const [resultsJson, bio] = await Promise.all([
@@ -1293,6 +1309,12 @@ export async function getTeamDetail(constructorId: string): Promise<TeamDetailDa
       racesScored,
       recentRaces: raceSummaries.reverse().slice(0, 6),
       bio,
+      prev: prevTeam
+        ? { id: prevTeam.constructorId, label: prevTeam.name, meta: `P${prevTeam.position}`, color: prevTeam.teamColor }
+        : null,
+      next: nextTeam
+        ? { id: nextTeam.constructorId, label: nextTeam.name, meta: `P${nextTeam.position}`, color: nextTeam.teamColor }
+        : null,
     };
 
     cachedTeamDetails.set(constructorId, {
@@ -1363,6 +1385,8 @@ export interface DriverDetailData {
   totalRaces: number;
   recentRaces: DriverRaceResultRow[];
   bio: WikiSummary | null;
+  prev: EntityNavLink | null;
+  next: EntityNavLink | null;
 }
 
 const cachedDriverDetails = new Map<string, { data: DriverDetailData; expiresAt: number }>();
@@ -1442,7 +1466,13 @@ export async function getDriverDetail(driverId: string): Promise<DriverDetailDat
       ),
     ]);
 
-    const driver = driversData?.drivers.find((d) => d.driverId === driverId);
+    const drivers = driversData?.drivers ?? [];
+    const currentIndex = drivers.findIndex((d) => d.driverId === driverId);
+    if (!driversData || currentIndex === -1) return null;
+
+    const driver = drivers[currentIndex];
+    const prevDriver = drivers.length > 1 ? drivers[(currentIndex - 1 + drivers.length) % drivers.length] : null;
+    const nextDriver = drivers.length > 1 ? drivers[(currentIndex + 1) % drivers.length] : null;
     if (!driversData || !driver) return null;
 
     const [resultsJson, bio] = await Promise.all([
@@ -1508,6 +1538,12 @@ export async function getDriverDetail(driverId: string): Promise<DriverDetailDat
       totalRaces: raceRows.length,
       recentRaces: raceRows.reverse().slice(0, 8),
       bio,
+      prev: prevDriver
+        ? { id: prevDriver.driverId, label: prevDriver.familyName, meta: `P${prevDriver.position}`, color: prevDriver.teamColor }
+        : null,
+      next: nextDriver
+        ? { id: nextDriver.driverId, label: nextDriver.familyName, meta: `P${nextDriver.position}`, color: nextDriver.teamColor }
+        : null,
     };
 
     cachedDriverDetails.set(driverId, {
