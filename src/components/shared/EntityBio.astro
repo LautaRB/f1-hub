@@ -1,0 +1,51 @@
+---
+interface Props {
+  label: string;
+  extract: string;
+  wikiUrl?: string | null;
+  accentColor?: string;
+}
+
+const {
+  label,
+  extract,
+  wikiUrl = null,
+  accentColor = '#E10600',
+} = Astro.props;
+---
+
+<section
+  aria-label={label}
+  class="bg-surface border border-line rounded-2xl p-5 sm:p-6"
+>
+  <div class="flex items-start gap-4">
+    <span
+      class="w-1 self-stretch rounded-full shrink-0"
+      style={`background-color: ${accentColor};`}
+      aria-hidden="true"
+    />
+
+    <div class="space-y-2 min-w-0 flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-mono font-bold uppercase tracking-widest text-ink-muted">
+          {label}
+        </h2>
+
+        {wikiUrl && (
+          <a
+            href={wikiUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[11px] font-mono font-semibold uppercase tracking-wider text-f1-cyan hover:underline"
+          >
+            Seguir leyendo en Wikipedia ↗
+          </a>
+        )}
+      </div>
+
+      <p class="text-sm sm:text-base leading-relaxed text-ink/90">
+        {extract}
+      </p>
+    </div>
+  </div>
+</section>

@@ -6,6 +6,7 @@ import {
   getTeamDetail,
   type TeamDriverProfile,
 } from '../../services/f1Api';
+import EntityBio from '../../components/shared/EntityBio.astro';
 
 export async function getStaticPaths() {
   const teamsData = await getTeamsData();
@@ -24,9 +25,6 @@ if (!detail) {
 }
 
 const { team } = detail;
-
-const goldTextClass =
-  'bg-linear-to-r from-amber-700 via-yellow-600 to-amber-500 dark:from-amber-200 dark:via-yellow-400 dark:to-amber-500 bg-clip-text text-transparent';
 
 function getTeamMonogram(name: string): string {
   const words = name.trim().split(/\s+/);
@@ -122,21 +120,6 @@ function getContributionPercent(driverPoints: number, teamPoints: number): numbe
             </p>
           </div>
         </div>
-
-        <!-- Botón externo a Wikipedia -->
-        {team.wikiUrl && (
-          <div class="shrink-0">
-            <a
-              href={team.wikiUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-muted/60 hover:bg-muted border border-line text-xs font-mono font-semibold uppercase tracking-wider text-ink transition-colors"
-            >
-              <span>Wikipedia</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        )}
       </div>
 
       <!-- Slot opcional del monoplaza si existe en public/cars/ -->
@@ -150,6 +133,15 @@ function getContributionPercent(driverPoints: number, teamPoints: number): numbe
         </div>
       )}
     </section>
+
+    {detail.bio && (
+      <EntityBio
+        label="Sobre la escudería"
+        extract={detail.bio.extract}
+        wikiUrl={detail.bio.url}
+        accentColor={team.teamColor}
+      />
+    )}
 
     <!-- KPIs de la temporada -->
     <section aria-label="Estadísticas de la temporada" class="grid grid-cols-2 lg:grid-cols-4 gap-4">

@@ -4,6 +4,7 @@ import { getLatestCircuitSvg } from '../config/circuitSvgMap';
 import { getTeamColor, getFlagUrl } from '../config/f1Meta';
 import { getCountryNameEs as translateNationality } from '../config/f1Meta';
 import { getDynamicTrackMap } from './trackMapAPi';
+import { getWikiSummaryEs, type WikiSummary } from './wikiApi';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -1195,6 +1196,7 @@ export interface TeamDetailData {
   bestFinish: number | null;
   racesScored: number;
   recentRaces: TeamRaceSummary[];
+  bio: WikiSummary | null;
 }
 
 interface JolpicaTeamRaceRaw {
@@ -1233,7 +1235,11 @@ export async function getTeamDetail(constructorId: string): Promise<TeamDetailDa
     const team = teamsData?.teams.find((t) => t.constructorId === constructorId);
     if (!teamsData || !team) return null;
 
-    const resultsJson = await resultsRes.json();
+    const [resultsJson, bio] = await Promise.all([
+      resultsRes.json(),
+      getWikiSummaryEs(team.wikiUrl),
+    ]);
+
     const rawRaces: JolpicaTeamRaceRaw[] = resultsJson?.MRData?.RaceTable?.Races ?? [];
 
     let podiums = 0;
@@ -1286,6 +1292,7 @@ export async function getTeamDetail(constructorId: string): Promise<TeamDetailDa
       bestFinish,
       racesScored,
       recentRaces: raceSummaries.reverse().slice(0, 6),
+      bio,
     };
 
     cachedTeamDetails.set(constructorId, {
@@ -1355,6 +1362,7 @@ export interface DriverDetailData {
   racesScored: number;
   totalRaces: number;
   recentRaces: DriverRaceResultRow[];
+  bio: WikiSummary | null;
 }
 
 const cachedDriverDetails = new Map<string, { data: DriverDetailData; expiresAt: number }>();
@@ -1437,7 +1445,10 @@ export async function getDriverDetail(driverId: string): Promise<DriverDetailDat
     const driver = driversData?.drivers.find((d) => d.driverId === driverId);
     if (!driversData || !driver) return null;
 
-    const resultsJson = await resultsRes.json();
+    const [resultsJson, bio] = await Promise.all([
+      resultsRes.json(),
+      getWikiSummaryEs(driver.wikiUrl),
+    ]);
     const rawRaces = resultsJson?.MRData?.RaceTable?.Races ?? [];
 
     let podiums = 0;
@@ -1496,6 +1507,7 @@ export async function getDriverDetail(driverId: string): Promise<DriverDetailDat
       racesScored,
       totalRaces: raceRows.length,
       recentRaces: raceRows.reverse().slice(0, 8),
+      bio,
     };
 
     cachedDriverDetails.set(driverId, {
