@@ -9,6 +9,7 @@ import {
   getLastRaceResults,
   getDriverStandings,
   getConstructorStandings,
+  getNextSeasonOpener,
   formatSessionToArgTime,
 } from "../services/f1Api";
 
@@ -19,20 +20,20 @@ const [race, lastRace] = await Promise.all([
 
 const telemetry = race?.telemetry;
 
-const [driverStandings, constructorStandings] = !race
-  ? await Promise.all([getDriverStandings(), getConstructorStandings()])
-  : [null, null];
+const baseSeason = lastRace?.season ?? String(new Date().getFullYear());
+
+const [driverStandings, constructorStandings, nextSeasonOpener] = !race
+  ? await Promise.all([
+      getDriverStandings(),
+      getConstructorStandings(),
+      getNextSeasonOpener(baseSeason),
+    ])
+  : [null, null, null];
 
 const championDriver = driverStandings?.standings[0] ?? null;
 const championConstructor = constructorStandings?.standings[0] ?? null;
-const finaleSeason =
-  lastRace?.season ??
-  driverStandings?.season ??
-  String(new Date().getFullYear());
-const finaleRounds =
-  driverStandings?.totalRounds ??
-  lastRace?.round ??
-  24;
+const finaleSeason = lastRace?.season ?? driverStandings?.season ?? baseSeason;
+const finaleRounds = driverStandings?.totalRounds ?? lastRace?.round ?? 24;
 ---
 
 <Layout raceDate={race?.date}>
@@ -170,6 +171,7 @@ const finaleRounds =
         championDriver={championDriver}
         championConstructor={championConstructor}
         lastRaceName={lastRace?.raceName}
+        nextSeasonOpener={nextSeasonOpener}
       />
 
       {lastRace && <RaceResultsCard data={lastRace} />}

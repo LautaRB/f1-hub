@@ -3,6 +3,7 @@ import { getTeamLogoClass } from '../../config/f1Meta';
 import type {
   DriverStandingItem,
   ConstructorStandingItem,
+  NextSeasonOpener,
 } from '../../services/f1Api';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
   championDriver: DriverStandingItem | null;
   championConstructor: ConstructorStandingItem | null;
   lastRaceName?: string | null;
+  nextSeasonOpener?: NextSeasonOpener | null;
 }
 
 const {
@@ -19,7 +21,10 @@ const {
   championDriver,
   championConstructor,
   lastRaceName = null,
+  nextSeasonOpener = null,
 } = Astro.props;
+
+const nextSeason = nextSeasonOpener?.season ?? String(Number(season) + 1);
 
 const goldTextClass =
   'bg-linear-to-r from-amber-700 via-yellow-600 to-amber-500 dark:from-amber-200 dark:via-yellow-400 dark:to-amber-500 bg-clip-text text-transparent';
@@ -29,7 +34,7 @@ const goldTextClass =
   aria-label={`Fin de temporada ${season}`}
   class="relative bg-surface border border-line rounded-2xl overflow-hidden"
 >
-  <!-- Barra superior tricolor sutil (bandera a cuadros / cierre) -->
+  <!-- Barra superior tricolor -->
   <div class="h-1.5 w-full bg-linear-to-r from-f1-red via-amber-500 to-f1-cyan" />
 
   <div class="p-6 sm:p-8 space-y-6">
@@ -51,7 +56,7 @@ const goldTextClass =
 
         <p class="text-sm text-ink-muted max-w-2xl">
           El campeonato {season} llegó a su fin{lastRaceName ? ` tras el ${lastRaceName}` : ''}.
-          Repasá a los campeones, los resultados finales de la última fecha y el resumen completo del año mientras esperamos la próxima temporada.
+          Repasá a los campeones y los resultados de la última fecha mientras esperamos la luz verde de {nextSeason}.
         </p>
       </div>
 
@@ -64,7 +69,7 @@ const goldTextClass =
           Ver Calendario →
         </a>
         <a
-          href="/drivers/drivers"
+          href="/drivers"
           class="px-3.5 py-2 rounded-xl bg-f1-red hover:opacity-90 text-xs font-mono font-semibold uppercase tracking-wider text-white transition-opacity"
         >
           Parrilla {season}
@@ -72,9 +77,109 @@ const goldTextClass =
       </div>
     </div>
 
+    <!-- Reloj principal: Cuenta regresiva a la próxima temporada -->
+    {nextSeasonOpener && (
+      <div
+        data-season-countdown={nextSeasonOpener.targetIso}
+        data-next-season={nextSeason}
+        class="relative rounded-2xl border border-line bg-muted/40 p-5 sm:p-6 overflow-hidden"
+      >
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <!-- Meta de la Ronda 1 -->
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-f1-red">
+                <span class="w-1.5 h-1.5 rounded-full bg-f1-red animate-pulse" />
+                Cuenta regresiva · Temporada {nextSeason}
+              </span>
+              {nextSeasonOpener.isProvisional && (
+                <span class="px-1.5 py-0.5 rounded bg-surface border border-line text-[10px] font-mono text-ink-muted">
+                  Fecha tentativa
+                </span>
+              )}
+            </div>
+
+            <h2 class="text-lg sm:text-xl font-black uppercase tracking-tight text-ink truncate">
+              {nextSeasonOpener.raceName}
+            </h2>
+
+            <p class="text-xs font-mono text-ink-muted truncate">
+              {nextSeasonOpener.circuitName}
+              {nextSeasonOpener.locality ? ` · ${nextSeasonOpener.locality}` : ''}
+              {' · '}
+              <span class="text-ink font-semibold">{nextSeasonOpener.dateArgLabel}</span>
+            </p>
+          </div>
+
+          <!-- Bloques DD : HH : MM : SS -->
+          <div
+            data-countdown-grid
+            class="grid grid-cols-4 gap-2 sm:gap-3 shrink-0 w-full md:w-auto"
+            aria-live="off"
+          >
+            <div class="bg-surface border border-line rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 text-center min-w-[68px] sm:min-w-[82px]">
+              <span
+                data-cd-days
+                class="block text-2xl sm:text-4xl font-black font-mono tabular-nums tracking-tight text-ink leading-none"
+              >
+                --
+              </span>
+              <span class="mt-1.5 block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Días
+              </span>
+            </div>
+
+            <div class="bg-surface border border-line rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 text-center min-w-[68px] sm:min-w-[82px]">
+              <span
+                data-cd-hours
+                class="block text-2xl sm:text-4xl font-black font-mono tabular-nums tracking-tight text-ink leading-none"
+              >
+                --
+              </span>
+              <span class="mt-1.5 block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Horas
+              </span>
+            </div>
+
+            <div class="bg-surface border border-line rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 text-center min-w-[68px] sm:min-w-[82px]">
+              <span
+                data-cd-minutes
+                class="block text-2xl sm:text-4xl font-black font-mono tabular-nums tracking-tight text-ink leading-none"
+              >
+                --
+              </span>
+              <span class="mt-1.5 block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Min
+              </span>
+            </div>
+
+            <div class="bg-surface border border-f1-red/40 rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 text-center min-w-[68px] sm:min-w-[82px]">
+              <span
+                data-cd-seconds
+                class="block text-2xl sm:text-4xl font-black font-mono tabular-nums tracking-tight text-f1-red leading-none"
+              >
+                --
+              </span>
+              <span class="mt-1.5 block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Seg
+              </span>
+            </div>
+          </div>
+
+          <!-- Estado al llegar a 0 -->
+          <div
+            data-countdown-done
+            class="hidden px-4 py-2.5 rounded-xl bg-f1-red/15 border border-f1-red/40 text-xs font-mono font-bold uppercase tracking-wider text-f1-red"
+          >
+            Lights out! Arrancó la temporada {nextSeason}
+          </div>
+        </div>
+      </div>
+    )}
+
     <!-- Tarjetas de Campeones (Pilotos y Constructores) -->
     {(championDriver || championConstructor) && (
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {championDriver && (
           <a
             href={`/drivers/${championDriver.driverId}`}
@@ -195,3 +300,49 @@ const goldTextClass =
     )}
   </div>
 </section>
+
+<script>
+  const container = document.querySelector<HTMLElement>('[data-season-countdown]');
+
+  if (container) {
+    const targetIso = container.dataset.seasonCountdown;
+    const targetMs = targetIso ? new Date(targetIso).getTime() : NaN;
+
+    const daysEl = container.querySelector<HTMLElement>('[data-cd-days]');
+    const hoursEl = container.querySelector<HTMLElement>('[data-cd-hours]');
+    const minutesEl = container.querySelector<HTMLElement>('[data-cd-minutes]');
+    const secondsEl = container.querySelector<HTMLElement>('[data-cd-seconds]');
+    const gridEl = container.querySelector<HTMLElement>('[data-countdown-grid]');
+    const doneEl = container.querySelector<HTMLElement>('[data-countdown-done]');
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    let timerId: number | undefined;
+
+    const update = () => {
+      if (Number.isNaN(targetMs)) return;
+
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        if (gridEl) gridEl.classList.add('hidden');
+        if (doneEl) doneEl.classList.remove('hidden');
+        if (timerId !== undefined) window.clearInterval(timerId);
+        return;
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      if (daysEl) daysEl.textContent = days >= 100 ? String(days) : pad(days);
+      if (hoursEl) hoursEl.textContent = pad(hours);
+      if (minutesEl) minutesEl.textContent = pad(minutes);
+      if (secondsEl) secondsEl.textContent = pad(seconds);
+    };
+
+    update();
+    timerId = window.setInterval(update, 1000);
+  }
+</script>

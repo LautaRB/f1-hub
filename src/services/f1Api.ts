@@ -1791,3 +1791,84 @@ export async function getCalendarData(): Promise<CalendarPageData | null> {
     return cachedCalendar?.data ?? null;
   }
 }
+
+export interface NextSeasonOpener {
+  season: string;
+  raceName: string;
+  circuitName: string;
+  locality: string;
+  country: string;
+  targetIso: string; // ISO UTC para la cuenta regresiva
+  dateArgLabel: string; // Ej: "Dom 14 Mar · 12:00 hs"
+  isProvisional?: boolean;
+}
+
+// Fallback opcional solo si Jolpica aún no cargó el calendario del año siguiente.
+// Cuando Jolpica publica /{nextSeason}/1.json, este objeto se ignora automáticamente.
+const NEXT_SEASON_FALLBACK: Record<string, Omit<NextSeasonOpener, 'dateArgLabel' | 'isProvisional'>> = {
+  '2027': {
+    season: '2027',
+    raceName: 'Gran Premio Inaugural 2027',
+    circuitName: 'Ronda 1 · Calendario FIA',
+    locality: 'Por confirmar',
+    country: '',
+    targetIso: '2027-03-07T04:00:00Z',
+  },
+};
+
+let cachedNextOpener: { key: string; data: NextSeasonOpener | null; expiresAt: number } | null = null;
+
+export async function getNextSeasonOpener(currentSeason: string): Promise<NextSeasonOpener | null> {
+  const nextSeason = String(Number(currentSeason) + 1);
+
+  if (
+    !import.meta.env.DEV &&
+    cachedNextOpener &&
+    cachedNextOpener.key === nextSeason &&
+    Date.now() < cachedNextOpener.expiresAt
+  ) {
+    return cachedNextOpener.data;
+  }
+
+  try {
+    const res = await fetchJolpica(`https://api.jolpi.ca/ergast/f1/${nextSeason}/1.json`);
+    const json = await res.json();
+    const firstRace = json?.MRData?.RaceTable?.Races?.[0];
+
+    if (firstRace?.date) {
+      const time = firstRace.time || '14:00:00Z';
+      const targetIso = `${firstRace.date}T${time}`;
+
+      const data: NextSeasonOpener = {
+        season: nextSeason,
+        raceName: firstRace.raceName,
+        circuitName: firstRace.Circuit?.circuitName ?? '',
+        locality: firstRace.Circuit?.Location?.locality ?? '',
+        country: firstRace.Circuit?.Location?.country ?? '',
+        targetIso,
+        dateArgLabel: formatSessionToArgTime(firstRace.date, time),
+        isProvisional: false,
+      };
+
+      cachedNextOpener = { key: nextSeason, data, expiresAt: Date.now() + CACHE_TTL_MS };
+      return data;
+    }
+  } catch (error) {
+    console.warn(`Jolpica aún no tiene publicada la Ronda 1 de ${nextSeason}:`, error);
+  }
+
+  // Si Jolpica todavía devolvió vacío, se usa el fallback provisional si existe y es futuro
+  const fb = NEXT_SEASON_FALLBACK[nextSeason];
+  if (fb && new Date(fb.targetIso).getTime() > Date.now()) {
+    const [datePart, timePart = '14:00:00Z'] = fb.targetIso.split('T');
+    const data: NextSeasonOpener = {
+      ...fb,
+      dateArgLabel: formatSessionToArgTime(datePart, timePart),
+      isProvisional: true,
+    };
+    cachedNextOpener = { key: nextSeason, data, expiresAt: Date.now() + CACHE_TTL_MS };
+    return data;
+  }
+
+  return null;
+}
