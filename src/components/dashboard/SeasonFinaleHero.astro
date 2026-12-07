@@ -1,0 +1,197 @@
+---
+import { getTeamLogoClass } from '../../config/f1Meta';
+import type {
+  DriverStandingItem,
+  ConstructorStandingItem,
+} from '../../services/f1Api';
+
+interface Props {
+  season: string;
+  totalRounds: number;
+  championDriver: DriverStandingItem | null;
+  championConstructor: ConstructorStandingItem | null;
+  lastRaceName?: string | null;
+}
+
+const {
+  season,
+  totalRounds,
+  championDriver,
+  championConstructor,
+  lastRaceName = null,
+} = Astro.props;
+
+const goldTextClass =
+  'bg-linear-to-r from-amber-700 via-yellow-600 to-amber-500 dark:from-amber-200 dark:via-yellow-400 dark:to-amber-500 bg-clip-text text-transparent';
+---
+
+<section
+  aria-label={`Fin de temporada ${season}`}
+  class="relative bg-surface border border-line rounded-2xl overflow-hidden"
+>
+  <!-- Barra superior tricolor sutil (bandera a cuadros / cierre) -->
+  <div class="h-1.5 w-full bg-linear-to-r from-f1-red via-amber-500 to-f1-cyan" />
+
+  <div class="p-6 sm:p-8 space-y-6">
+    <!-- Cabecera -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">
+            🏁 Temporada Finalizada
+          </span>
+          <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-muted border border-line text-ink-muted">
+            {totalRounds} Grandes Premios
+          </span>
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight text-ink">
+          Fin de Temporada {season}
+        </h1>
+
+        <p class="text-sm text-ink-muted max-w-2xl">
+          El campeonato {season} llegó a su fin{lastRaceName ? ` tras el ${lastRaceName}` : ''}.
+          Repasá a los campeones, los resultados finales de la última fecha y el resumen completo del año mientras esperamos la próxima temporada.
+        </p>
+      </div>
+
+      <!-- Accesos rápidos -->
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <a
+          href="/calendar"
+          class="px-3.5 py-2 rounded-xl bg-muted/60 hover:bg-muted border border-line text-xs font-mono font-semibold uppercase tracking-wider text-ink transition-colors"
+        >
+          Ver Calendario →
+        </a>
+        <a
+          href="/drivers"
+          class="px-3.5 py-2 rounded-xl bg-f1-red hover:opacity-90 text-xs font-mono font-semibold uppercase tracking-wider text-white transition-opacity"
+        >
+          Parrilla {season}
+        </a>
+      </div>
+    </div>
+
+    <!-- Tarjetas de Campeones (Pilotos y Constructores) -->
+    {(championDriver || championConstructor) && (
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+        {championDriver && (
+          <a
+            href={`/drivers/${championDriver.driverId}`}
+            class="group relative bg-muted/35 hover:bg-muted/60 border border-amber-500/40 rounded-2xl overflow-hidden flex items-stretch justify-between gap-4 px-5 pt-5 transition-colors"
+            style={`background-image: linear-gradient(130deg, transparent 50%, ${championDriver.teamColor}26 100%);`}
+          >
+            <div class="flex flex-col justify-between pb-5 min-w-0 flex-1 space-y-3">
+              <div>
+                <span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
+                  ★ Campeón de Pilotos {season}
+                </span>
+                <span class="block text-sm text-ink-muted mt-1 leading-tight truncate">
+                  {championDriver.givenName}
+                </span>
+                <h2
+                  class:list={[
+                    'text-2xl sm:text-3xl font-black uppercase tracking-tight leading-none truncate',
+                    goldTextClass,
+                  ]}
+                >
+                  {championDriver.familyName}
+                </h2>
+                <span class="block text-xs text-ink-muted mt-1.5 truncate">
+                  {championDriver.constructorName}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-5 pt-2 border-t border-line/70 font-mono text-xs">
+                <div>
+                  <span class="block text-[10px] uppercase text-ink-muted">Puntos</span>
+                  <span class="text-base font-black text-ink">{championDriver.points}</span>
+                </div>
+                <div>
+                  <span class="block text-[10px] uppercase text-ink-muted">Victorias</span>
+                  <span class="text-base font-black text-ink">{championDriver.wins}</span>
+                </div>
+                <span class="ml-auto text-[11px] font-semibold uppercase tracking-wider text-f1-cyan group-hover:translate-x-0.5 transition-transform">
+                  Perfil →
+                </span>
+              </div>
+            </div>
+
+            {championDriver.headshotUrl && (
+              <div class="w-24 sm:w-28 shrink-0 self-end flex items-end justify-end">
+                <img
+                  src={championDriver.headshotUrl}
+                  alt={championDriver.fullName}
+                  class="w-full h-36 object-contain object-bottom drop-shadow-md select-none pointer-events-none group-hover:scale-[1.03] transition-transform"
+                />
+              </div>
+            )}
+          </a>
+        )}
+
+        {championConstructor && (
+          <a
+            href={`/teams/${championConstructor.constructorId}`}
+            class="group relative bg-muted/35 hover:bg-muted/60 border border-amber-500/40 rounded-2xl overflow-hidden flex flex-col justify-between p-5 transition-colors"
+            style={`background-image: linear-gradient(130deg, transparent 50%, ${championConstructor.teamColor}26 100%);`}
+          >
+            <div class="flex items-start justify-between gap-4">
+              <div class="min-w-0">
+                <span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
+                  ★ Campeón de Constructores {season}
+                </span>
+                <h2
+                  class:list={[
+                    'mt-1.5 text-2xl sm:text-3xl font-black uppercase tracking-tight leading-none truncate',
+                    goldTextClass,
+                  ]}
+                >
+                  {championConstructor.name}
+                </h2>
+                <div class="mt-1.5 flex items-center gap-1.5 text-xs text-ink-muted">
+                  {championConstructor.flagUrl && (
+                    <img
+                      src={championConstructor.flagUrl}
+                      alt={championConstructor.nationality}
+                      width="18"
+                      height="12"
+                      class="rounded-xs border border-line/60 object-cover"
+                    />
+                  )}
+                  <span>{championConstructor.nationality}</span>
+                </div>
+              </div>
+
+              {championConstructor.logoUrl && (
+                <div class="w-14 h-14 rounded-xl bg-surface/80 border border-line p-2 flex items-center justify-center shrink-0">
+                  <img
+                    src={championConstructor.logoUrl}
+                    alt={championConstructor.name}
+                    class:list={[
+                      'w-full h-full object-contain',
+                      getTeamLogoClass(championConstructor.constructorId),
+                    ]}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div class="mt-4 flex items-center gap-5 pt-3 border-t border-line/70 font-mono text-xs">
+              <div>
+                <span class="block text-[10px] uppercase text-ink-muted">Puntos</span>
+                <span class="text-base font-black text-ink">{championConstructor.points}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] uppercase text-ink-muted">Victorias</span>
+                <span class="text-base font-black text-ink">{championConstructor.wins}</span>
+              </div>
+              <span class="ml-auto text-[11px] font-semibold uppercase tracking-wider text-f1-cyan group-hover:translate-x-0.5 transition-transform">
+                Escudería →
+              </span>
+            </div>
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</section>
