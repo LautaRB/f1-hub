@@ -6,6 +6,7 @@ import { getCountryNameEs as translateNationality } from '../config/f1Meta';
 import { getDynamicTrackMap } from './trackMapAPi';
 import { getWikiSummaryEs, type WikiSummary } from './wikiApi';
 import { readdir } from 'node:fs/promises';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 
 let cachedNextRace: { data: NextRaceData; expiresAt: number } | null = null;
@@ -1373,6 +1374,12 @@ export interface DriverRaceResultRow {
   isFastestLap: boolean;
 }
 
+export interface DriverCollagePhotos {
+  center: string | null;
+  left: string | null;
+  right: string | null;
+}
+
 export interface DriverDetailData {
   season: string;
   round: number;
@@ -1387,6 +1394,7 @@ export interface DriverDetailData {
   bio: WikiSummary | null;
   prev: EntityNavLink | null;
   next: EntityNavLink | null;
+  collage: DriverCollagePhotos;
 }
 
 const cachedDriverDetails = new Map<string, { data: DriverDetailData; expiresAt: number }>();
@@ -1450,6 +1458,58 @@ export async function getDriversData(): Promise<DriversPageData | null> {
     console.error('Error obteniendo listado de pilotos:', error);
     return null;
   }
+}
+
+
+const IMAGE_EXTS = ['.png', '.webp', '.jpg', '.jpeg'];
+
+async function findPublicImage(candidates: string[]): Promise<string | null> {
+  const publicDir = path.join(process.cwd(), 'public');
+
+  for (const relBase of candidates) {
+    for (const ext of IMAGE_EXTS) {
+      const fullPath = path.join(publicDir, `${relBase}${ext}`);
+      try {
+        await fs.access(fullPath);
+        return `/${relBase.replaceAll('\\', '/')}${ext}`;
+      } catch {
+        // sigue probando
+      }
+    }
+  }
+  return null;
+}
+
+async function getDriverCollagePhotos(
+  driverId: string,
+  familyName: string,
+  fallbackCenter: string | null
+): Promise<DriverCollagePhotos> {
+  const slugId = driverId.toLowerCase();
+  const slugLast = familyName
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, '_');
+
+  const keys = Array.from(new Set([slugId, slugLast]));
+
+  const buildCandidates = (slot: 'center' | 'left' | 'right') =>
+    keys.flatMap((k) => [
+      `drivers/drivers-profile/${k}-${slot}`,         
+    ]);
+
+  const [customCenter, left, right] = await Promise.all([
+    findPublicImage(buildCandidates('center')),
+    findPublicImage(buildCandidates('left')),
+    findPublicImage(buildCandidates('right')),
+  ]);
+
+  return {
+    center: customCenter ?? fallbackCenter,
+    left,
+    right,
+  };
 }
 
 export async function getDriverDetail(driverId: string): Promise<DriverDetailData | null> {
@@ -1526,6 +1586,12 @@ export async function getDriverDetail(driverId: string): Promise<DriverDetailDat
       })
       .filter((row: DriverRaceResultRow | null): row is DriverRaceResultRow => row !== null);
 
+      const collage = await getDriverCollagePhotos(
+        driver.driverId,
+        driver.familyName,
+        driver.headshotUrl
+      );
+
     const detail: DriverDetailData = {
       season: driversData.season,
       round: driversData.round,
@@ -1544,6 +1610,7 @@ export async function getDriverDetail(driverId: string): Promise<DriverDetailDat
       next: nextDriver
         ? { id: nextDriver.driverId, label: nextDriver.familyName, meta: `P${nextDriver.position}`, color: nextDriver.teamColor }
         : null,
+      collage,
     };
 
     cachedDriverDetails.set(driverId, {
