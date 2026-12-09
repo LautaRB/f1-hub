@@ -83,7 +83,7 @@ const hasSidePhotos = Boolean(collage.left || collage.right);
           <img
             src={collage.left}
             alt={`${givenName} ${familyName} en acción`}
-            class="hero-photo-left pointer-events-none select-none absolute bottom-0 left-1/2 z-10 h-[86%] sm:h-[94%] max-w-[58%] sm:max-w-[54%] object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)]"
+            class="hero-photo-left pointer-events-none select-none absolute bottom-0 z-10 h-[82%] sm:h-[90%] max-w-[46%] sm:max-w-[42%] object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)]"
           />
         )}
 
@@ -92,7 +92,7 @@ const hasSidePhotos = Boolean(collage.left || collage.right);
           <img
             src={collage.right}
             alt={`${givenName} ${familyName} celebración`}
-            class="hero-photo-right pointer-events-none select-none absolute bottom-0 left-1/2 z-10 h-[86%] sm:h-[94%] max-w-[58%] sm:max-w-[54%] object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)]"
+            class="hero-photo-right pointer-events-none select-none absolute bottom-0 z-10 h-[82%] sm:h-[90%] max-w-[46%] sm:max-w-[42%] object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)]"
           />
         )}
 
@@ -184,13 +184,15 @@ const hasSidePhotos = Boolean(collage.left || collage.right);
 
   /* 2. Izquierda: pegada detrás del hombro izquierdo */
   .hero-photo-left {
-    transform: translateX(-98%);
+    left: 31%;
+    transform: translateX(-50%);
     animation: heroSlideLeft 720ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
   }
 
   /* 3. Derecha: pegada detrás del hombro derecho */
   .hero-photo-right {
-    transform: translateX(-2%);
+    left: 69%;
+    transform: translateX(-50%);
     animation: heroSlideRight 720ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
   }
 
@@ -213,22 +215,22 @@ const hasSidePhotos = Boolean(collage.left || collage.right);
   @keyframes heroSlideLeft {
     from {
       opacity: 0;
-      transform: translateX(-55%) scale(0.86);
+      transform: translateX(calc(-50% + 70px)) scale(0.86);
     }
     to {
       opacity: 0.94;
-      transform: translateX(-98%) scale(1);
+      transform: translateX(-50%) scale(1);
     }
   }
 
   @keyframes heroSlideRight {
     from {
       opacity: 0;
-      transform: translateX(-45%) scale(0.86);
+      transform: translateX(calc(-50% - 70px)) scale(0.86);
     }
     to {
       opacity: 0.94;
-      transform: translateX(-2%) scale(1);
+      transform: translateX(-50%) scale(1);
     }
   }
 
@@ -246,11 +248,12 @@ const hasSidePhotos = Boolean(collage.left || collage.right);
   /* En pantallas muy angostas se acerca un poco las laterales para que no se corten */
   @media (max-width: 639px) {
     .hero-photo-left {
-      transform: translateX(-102%);
+      left: 25%;
     }
     .hero-photo-right {
-      transform: translateX(2%);
+      left: 75%;
     }
+  }
 
     @keyframes heroSlideLeft {
       from {
