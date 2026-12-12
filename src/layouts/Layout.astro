@@ -1,9 +1,6 @@
 ---
 import "../styles/global.css";
-
-import { getRaceStatus, type RaceStatusBadge } from "../utils/raceStatus";
-import { getNextRaceData } from "../services/f1Api";
-import ThemeToggle from "../components/ui/ThemeToggle.astro";
+import Navbar from "../components/ui/Navbar.astro";
 
 interface Props {
   title?: string;
@@ -12,53 +9,8 @@ interface Props {
 
 const {
   title = "F1 Hub — Telemetry & Race Control",
-  raceDate: propRaceDate,
+  raceDate,
 } = Astro.props;
-
-const currentPath = Astro.url.pathname;
-
-let resolvedRaceDate = propRaceDate;
-if (!resolvedRaceDate) {
-  const nextRace = await getNextRaceData();
-  resolvedRaceDate = nextRace?.date;
-}
-
-interface BadgeStyle {
-  container: string;
-  dot: string;
-  label: string;
-}
-
-const status: RaceStatusBadge = getRaceStatus(resolvedRaceDate);
-
-const STATUS_STYLES: Record<string, BadgeStyle> = {
-  "RACE DAY": {
-    container: "bg-red-500/10 border-red-600/30 dark:border-red-500/30",
-    dot: "bg-red-600 dark:bg-red-500 animate-pulse",
-    label: "text-red-700 dark:text-red-400",
-  },
-  "NEXT GP": {
-    container: "bg-emerald-500/10 border-emerald-600/30 dark:border-emerald-500/30",
-    dot: "bg-emerald-500 dark:bg-emerald-400",
-    label: "text-emerald-700 dark:text-emerald-400",
-  },
-  STANDBY: {
-    container: "bg-muted border-line",
-    dot: "bg-slate-400 dark:bg-slate-500",
-    label: "text-ink-muted",
-  },
-};
-
-const badge = STATUS_STYLES[status.label.toUpperCase()] ?? STATUS_STYLES.STANDBY;
-
-const navLinks = [
-  { name: "Campeonato", href: "/standings" },
-  { name: "Campeonato de Constructores", href: "/constructors" },
-  { name: "Equipos", href: "/teams/teams" },
-  { name: "Pilotos", href: "/drivers/drivers" },
-  { name: "Circuitos", href: "/circuits/circuits" },
-  { name: "Calendario", href: "/calendar" },
-];
 ---
 
 <!doctype html>
@@ -83,60 +35,8 @@ const navLinks = [
     </script>
   </head>
   <body class="bg-canvas text-ink antialiased selection:bg-f1-red selection:text-ink transition-colors duration-200">
-    <!-- Top Navbar -->
-    <header class="h-16 border-b border-line bg-muted backdrop-blur-md sticky top-0 z-50 px-4 lg:px-8 flex items-center justify-between">
-      <div class="flex items-center gap-10">
-        <a href="/" class="flex items-center gap-2.5 group">
-          <span
-            class="text-xl font-black italic tracking-tight leading-none flex items-baseline"
-            style="font-family: 'Exo 2', sans-serif;"
-          >
-            <span class="text-f1-red">F1</span>
-            <span class="text-ink ml-1">Hub</span>
-            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 ml-0.5 inline-block"></span>
-          </span>
-        </a>
+    <Navbar raceDate={raceDate} />
 
-        <nav class="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => {
-            const isActive = currentPath === link.href;
-            return (
-              <a
-                href={link.href}
-                class:list={[
-                  "text-sm font-medium transition-colors py-1 border-b-2",
-                  isActive
-                    ? "text-ink border-red-600"
-                    : "text-ink-muted border-transparent hover:text-slate-100",
-                ]}
-              >
-                {link.name}
-              </a>
-            );
-          })}
-        </nav>
-      </div>
-
-      <!-- Badge de Status Dinámico -->
-      <div class="flex items-center gap-3">
-        <div
-          class:list={[
-            'inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono transition-colors',
-            badge.container,
-          ]}
-        >
-          <span class="text-ink-muted">Status</span>
-          <span class:list={['w-2 h-2 rounded-full shrink-0', badge.dot]} />
-          <span class:list={['font-semibold uppercase tracking-wide', badge.label]}>
-            {status.label}
-          </span>
-        </div>
-
-        <ThemeToggle />
-      </div>
-    </header>
-
-    <!-- Sidebar y Main -->
     <div class="flex-1 flex">
       <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
         <slot />

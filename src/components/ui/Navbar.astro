@@ -1,0 +1,213 @@
+---
+import { getRaceStatus, type RaceStatusBadge } from "../../utils/raceStatus";
+import { getNextRaceData } from "../../services/f1Api";
+import ThemeToggle from "../ui/ThemeToggle.astro";
+
+interface Props {
+  raceDate?: string;
+}
+
+const { raceDate: propRaceDate } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+let resolvedRaceDate = propRaceDate;
+if (!resolvedRaceDate) {
+  const nextRace = await getNextRaceData();
+  resolvedRaceDate = nextRace?.date;
+}
+
+interface BadgeStyle {
+  container: string;
+  dot: string;
+  label: string;
+}
+
+const status: RaceStatusBadge = getRaceStatus(resolvedRaceDate);
+
+const STATUS_STYLES: Record<string, BadgeStyle> = {
+  "RACE DAY": {
+    container: "bg-red-500/10 border-red-600/30 dark:border-red-500/30",
+    dot: "bg-red-600 dark:bg-red-500 animate-pulse",
+    label: "text-red-700 dark:text-red-400",
+  },
+  "NEXT GP": {
+    container: "bg-emerald-500/10 border-emerald-600/30 dark:border-emerald-500/30",
+    dot: "bg-emerald-500 dark:bg-emerald-400",
+    label: "text-emerald-700 dark:text-emerald-400",
+  },
+  STANDBY: {
+    container: "bg-muted border-line",
+    dot: "bg-slate-400 dark:bg-slate-500",
+    label: "text-ink-muted",
+  },
+};
+
+const badge = STATUS_STYLES[status.label.toUpperCase()] ?? STATUS_STYLES.STANDBY;
+
+const navLinks = [
+  { name: "Campeonato", href: "/standings", match: "/standings" },
+  { name: "Constructores", href: "/constructors", match: "/constructors" },
+  { name: "Equipos", href: "/teams/teams", match: "/teams" },
+  { name: "Pilotos", href: "/drivers/drivers", match: "/drivers" },
+  { name: "Circuitos", href: "/circuits/circuits", match: "/circuits" },
+  { name: "Calendario", href: "/calendar", match: "/calendar" },
+];
+
+const isLinkActive = (match: string) =>
+  currentPath === match || currentPath.startsWith(`${match}/`);
+---
+
+<header class="border-b border-line bg-muted/95 backdrop-blur-md sticky top-0 z-50">
+  <div class="h-16 px-4 lg:px-8 flex items-center justify-between gap-3">
+    <!-- Logo + Links Desktop -->
+    <div class="flex items-center gap-8 min-w-0">
+      <a href="/" class="flex items-center gap-2.5 group shrink-0">
+        <span
+          class="text-xl font-black italic tracking-tight leading-none flex items-baseline"
+          style="font-family: 'Exo 2', sans-serif;"
+        >
+          <span class="text-f1-red">F1</span>
+          <span class="text-ink ml-1">Hub</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-400 ml-0.5 inline-block"></span>
+        </span>
+      </a>
+
+      <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-6">
+        {navLinks.map((link) => {
+          const isActive = isLinkActive(link.match);
+          return (
+            <a
+              href={link.href}
+              class:list={[
+                "text-sm font-medium transition-colors py-1 border-b-2 whitespace-nowrap",
+                isActive
+                  ? "text-ink border-red-600"
+                  : "text-ink-muted border-transparent hover:text-ink",
+              ]}
+            >
+              {link.name}
+            </a>
+          );
+        })}
+      </nav>
+    </div>
+
+    <!-- Derecha: Badge de Status + Tema + Menú Mobile -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div
+        class:list={[
+          "inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border text-[11px] sm:text-xs font-mono transition-colors",
+          badge.container,
+        ]}
+      >
+        <span class="hidden sm:inline text-ink-muted">Status</span>
+        <span class:list={["w-2 h-2 rounded-full shrink-0", badge.dot]} />
+        <span class:list={["font-semibold uppercase tracking-wide", badge.label]}>
+          {status.label}
+        </span>
+      </div>
+
+      <ThemeToggle />
+
+      <!-- Botón Hamburguesa (< lg) -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line bg-surface/60 hover:bg-surface text-ink transition-colors cursor-pointer"
+      >
+        <svg
+          data-icon-open
+          class="w-5 h-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg
+          data-icon-close
+          class="w-5 h-5 hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M6 6l12 12M18 6l-12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú desplegable Mobile -->
+  <nav
+    id="mobile-menu"
+    aria-label="Navegación móvil"
+    class="hidden lg:hidden border-t border-line bg-surface/95 backdrop-blur-md"
+  >
+    <div class="px-4 py-3 flex flex-col gap-1">
+      {navLinks.map((link) => {
+        const isActive = isLinkActive(link.match);
+        return (
+          <a
+            href={link.href}
+            class:list={[
+              "flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors",
+              isActive
+                ? "bg-red-500/10 text-ink border border-red-600/30 font-semibold"
+                : "text-ink-muted hover:text-ink hover:bg-muted/70",
+            ]}
+          >
+            <span>{link.name}</span>
+            {isActive && <span class="w-1.5 h-1.5 rounded-full bg-red-600" />}
+          </a>
+        );
+      })}
+    </div>
+  </nav>
+</header>
+
+<script>
+  function initMobileMenu() {
+    const btn = document.getElementById("mobile-menu-btn");
+    const menu = document.getElementById("mobile-menu");
+    if (!btn || !menu) return;
+
+    const iconOpen = btn.querySelector("[data-icon-open]");
+    const iconClose = btn.querySelector("[data-icon-close]");
+
+    const setOpen = (open: boolean) => {
+      menu.classList.toggle("hidden", !open);
+      iconOpen?.classList.toggle("hidden", open);
+      iconClose?.classList.toggle("hidden", !open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    };
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOpen(btn.getAttribute("aria-expanded") !== "true");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (btn.getAttribute("aria-expanded") !== "true") return;
+      if (!menu.contains(e.target as Node) && !btn.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+      }
+    });
+  }
+
+  initMobileMenu();
+  document.addEventListener("astro:after-swap", initMobileMenu);
+</script>
