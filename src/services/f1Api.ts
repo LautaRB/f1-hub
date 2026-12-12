@@ -1466,7 +1466,7 @@ const COLLAGE_FILES = new Set(
   ).map((p) => p.replace(/^\/public/, ''))
 );
 
-const IMAGE_EXTS = ['.png', '.webp', '.jpg', '.jpeg'];
+const IMAGE_EXTS = ['.webp', '.png', '.jpg', '.jpeg'];
 
 function findPublicImage(candidates: string[]): string | null {
   for (const relBase of candidates) {

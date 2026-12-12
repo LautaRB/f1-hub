@@ -46,8 +46,6 @@ function getContributionPercent(driverPoints: number, teamPoints: number): numbe
         ← Volver a Escuderías
       </a>
 
-      <EntityPager basePath="/teams" prev={detail.prev} next={detail.next} />
-
       <a
         href="/constructors"
         class="text-xs font-mono uppercase tracking-wider text-f1-cyan hover:underline"
@@ -55,6 +53,8 @@ function getContributionPercent(driverPoints: number, teamPoints: number): numbe
         Ver tabla de constructores →
       </a>
     </div>
+
+  <EntityPager basePath="/teams" prev={detail.prev} next={detail.next} />
 
     <!-- Hero de la Escudería -->
     <section class="relative bg-surface border rounded-2xl overflow-hidden border-line">

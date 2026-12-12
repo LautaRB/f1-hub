@@ -1,7 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getTeamLogoClass } from '../../config/f1Meta';
-import { getDriversData, getDriverDetail } from '../../services/f1Api';
+import { getDriverDetail } from '../../services/f1Api';
 import EntityBio from '../../components/shared/EntityBio.astro';
 import EntityPager from '../../components/shared/EntityPager.astro';
 import DriverCollageHero from '../../components/drivers/DriversCollageHero.astro';
@@ -10,7 +9,7 @@ const { id } = Astro.params;
 const detail = id ? await getDriverDetail(id) : null;
 
 if (!detail) {
-  return Astro.redirect('/drivers');
+  return Astro.redirect('/drivers/drivers');
 }
 
 const { driver } = detail;
@@ -48,8 +47,6 @@ const birthInfo = formatBirthInfo(driver.dateOfBirth);
         ← Volver a Pilotos
       </a>
 
-      <EntityPager basePath="/drivers" prev={detail.prev} next={detail.next} />
-
       <a
         href={`/teams/${driver.constructorId}`}
         class="text-xs font-mono uppercase tracking-wider text-f1-cyan hover:underline"
@@ -57,6 +54,8 @@ const birthInfo = formatBirthInfo(driver.dateOfBirth);
         Ver escudería ({driver.constructorName}) →
       </a>
     </div>
+
+    <EntityPager basePath="/drivers" prev={detail.prev} next={detail.next} />
 
     <DriverCollageHero
       givenName={detail.driver.givenName}
@@ -66,7 +65,7 @@ const birthInfo = formatBirthInfo(driver.dateOfBirth);
       code={detail.driver.code}
       nationality={detail.driver.nationality}
       flagUrl={detail.driver.flagUrl}
-      birthLabel={detail.driver.dateOfBirth}
+      birthLabel={birthInfo}
       constructorId={detail.driver.constructorId}
       constructorName={detail.driver.constructorName}
       teamColor={detail.driver.teamColor}
