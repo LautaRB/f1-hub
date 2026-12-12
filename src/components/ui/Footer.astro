@@ -1,0 +1,87 @@
+---
+const currentYear = new Date().getFullYear();
+
+const quickLinks = [
+  { name: "Campeonato", href: "/standings" },
+  { name: "Constructores", href: "/constructors" },
+  { name: "Equipos", href: "/teams/teams" },
+  { name: "Pilotos", href: "/drivers/drivers" },
+  { name: "Circuitos", href: "/circuits/circuits" },
+  { name: "Calendario", href: "/calendar" },
+];
+---
+
+<footer class="border-t border-line bg-muted/60 mt-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Fila superior: Marca + Navegación rápida -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center group shrink-0">
+          <span
+            class="text-lg font-black italic tracking-tight leading-none flex items-baseline"
+            style="font-family: 'Exo 2', sans-serif;"
+          >
+            <span class="text-f1-red">F1</span>
+            <span class="text-ink ml-1">Hub</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 ml-0.5 inline-block"></span>
+          </span>
+        </a>
+        <span class="text-xs font-mono text-ink-muted border-l border-line pl-3">
+          Telemetry & Race Control
+        </span>
+      </div>
+
+      <nav aria-label="Navegación del pie de página" class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {quickLinks.map((link) => (
+          <a
+            href={link.href}
+            class="text-xs font-medium text-ink-muted hover:text-ink transition-colors"
+          >
+            {link.name}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <!-- Disclaimer legal (marcas, escuderías y fotografías) -->
+    <div class="pt-5 border-t border-line/70 flex flex-col lg:flex-row lg:items-end justify-between gap-4 text-[11px] leading-relaxed text-ink-muted">
+      <p class="max-w-3xl">
+        <strong class="text-ink font-semibold">Aviso legal:</strong> F1 Hub es un proyecto independiente y sin fines de lucro, sin afiliación, patrocinio ni respaldo oficial de Formula One Management (FOM), Formula 1, la FIA ni ninguna de las escuderías. Todas las fotografías, logotipos, nombres de pilotos y marcas comerciales mostradas pertenecen a sus respectivos propietarios y se utilizan únicamente con fines informativos.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono shrink-0">
+        <span>
+            Datos:{" "}
+            <a
+                href="https://github.com/jolpica/jolpica-f1"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink hover:text-f1-cyan transition-colors underline underline-offset-2"
+            >
+                Jolpica
+            </a>
+            {" & "}
+            <a
+                href="https://openf1.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink hover:text-f1-cyan transition-colors underline underline-offset-2"
+            >
+                OpenF1
+            </a>
+            </span>
+        <span aria-hidden="true">·</span>
+        <a
+          href="https://github.com/LautaRB"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-ink hover:text-f1-cyan transition-colors"
+        >
+          GitHub
+        </a>
+        <span aria-hidden="true">·</span>
+        <span>MIT © {currentYear}</span>
+      </div>
+    </div>
+  </div>
+</footer>
