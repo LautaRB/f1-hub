@@ -11,7 +11,7 @@ Plataforma web informativa y de seguimiento de la **Fórmula 1**, diseñada bajo
 
 Integra datos dinámicos de **Jolpica F1 API** y **OpenF1 API** para centralizar el calendario de la temporada, tablas de campeonatos actualizadas, perfiles visuales de pilotos y escuderías, fichas técnicas de circuitos y detección automática del estado de cada fin de semana de carrera.
 
-> 🌐 **Sitio en vivo:** [F1 Hub](f1hub.dev)
+> 🌐 **Sitio en vivo:** [F1 Hub](https://f1hub.dev)
 
 ---
 
