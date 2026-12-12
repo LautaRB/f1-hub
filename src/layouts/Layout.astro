@@ -3,6 +3,11 @@ import "../styles/global.css";
 import Navbar from "../components/ui/Navbar.astro";
 import Footer from "../components/ui/Footer.astro";
 
+Astro.response.headers.set(
+  "Cache-Control",
+  "public, s-maxage=600, stale-while-revalidate=3600"
+);
+
 interface Props {
   title?: string;
   raceDate?: string;

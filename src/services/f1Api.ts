@@ -6,7 +6,6 @@ import { getCountryNameEs as translateNationality } from '../config/f1Meta';
 import { getDynamicTrackMap } from './trackMapAPi';
 import { getWikiSummaryEs, type WikiSummary } from './wikiApi';
 import { readdir } from 'node:fs/promises';
-import fs from 'node:fs/promises';
 import path from 'node:path';
 
 let cachedNextRace: { data: NextRaceData; expiresAt: number } | null = null;
@@ -1461,30 +1460,31 @@ export async function getDriversData(): Promise<DriversPageData | null> {
 }
 
 
+const COLLAGE_FILES = new Set(
+  Object.keys(
+    import.meta.glob('/public/drivers/drivers-profile/*.{png,webp,jpg,jpeg}')
+  ).map((p) => p.replace(/^\/public/, ''))
+);
+
 const IMAGE_EXTS = ['.png', '.webp', '.jpg', '.jpeg'];
 
-async function findPublicImage(candidates: string[]): Promise<string | null> {
-  const publicDir = path.join(process.cwd(), 'public');
-
+function findPublicImage(candidates: string[]): string | null {
   for (const relBase of candidates) {
     for (const ext of IMAGE_EXTS) {
-      const fullPath = path.join(publicDir, `${relBase}${ext}`);
-      try {
-        await fs.access(fullPath);
-        return `/${relBase.replaceAll('\\', '/')}${ext}`;
-      } catch {
-        // sigue probando
+      const urlPath = `/${relBase}${ext}`;
+      if (COLLAGE_FILES.has(urlPath)) {
+        return urlPath;
       }
     }
   }
   return null;
 }
 
-async function getDriverCollagePhotos(
+function getDriverCollagePhotos(
   driverId: string,
   familyName: string,
   fallbackCenter: string | null
-): Promise<DriverCollagePhotos> {
+): DriverCollagePhotos {
   const slugId = driverId.toLowerCase();
   const slugLast = familyName
     .toLowerCase()
@@ -1495,15 +1495,11 @@ async function getDriverCollagePhotos(
   const keys = Array.from(new Set([slugId, slugLast]));
 
   const buildCandidates = (slot: 'center' | 'left' | 'right') =>
-    keys.flatMap((k) => [
-      `drivers/drivers-profile/${k}-${slot}`,         
-    ]);
+    keys.map((k) => `drivers/drivers-profile/${k}-${slot}`);
 
-  const [customCenter, left, right] = await Promise.all([
-    findPublicImage(buildCandidates('center')),
-    findPublicImage(buildCandidates('left')),
-    findPublicImage(buildCandidates('right')),
-  ]);
+  const customCenter = findPublicImage(buildCandidates('center'));
+  const left = findPublicImage(buildCandidates('left'));
+  const right = findPublicImage(buildCandidates('right'));
 
   return {
     center: customCenter ?? fallbackCenter,

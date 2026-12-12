@@ -4,15 +4,6 @@ import CircuitMap from '../../components/widgets/CircuitMap.astro';
 import CircuitWeather from '../../components/widgets/CircuitWeather.astro';
 import { getAllCircuits, getCircuitTelemetry, type CircuitItem } from '../../services/f1Api';
 
-export async function getStaticPaths() {
-  const circuits = await getAllCircuits();
-
-  return circuits.map((circuit) => ({
-    params: { id: circuit.circuitId },
-    props: { circuit },
-  }));
-}
-
 interface Props {
   circuit: CircuitItem;
 }

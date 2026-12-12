@@ -2,21 +2,11 @@
 import Layout from '../../layouts/Layout.astro';
 import { getTeamLogoClass } from '../../config/f1Meta';
 import {
-  getTeamsData,
   getTeamDetail,
   type TeamDriverProfile,
 } from '../../services/f1Api';
 import EntityBio from '../../components/shared/EntityBio.astro';
 import EntityPager from '../../components/shared/EntityPager.astro';
-
-export async function getStaticPaths() {
-  const teamsData = await getTeamsData();
-  if (!teamsData) return [];
-
-  return teamsData.teams.map((team) => ({
-    params: { id: team.constructorId },
-  }));
-}
 
 const { id } = Astro.params;
 const detail = id ? await getTeamDetail(id) : null;

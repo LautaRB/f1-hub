@@ -6,15 +6,6 @@ import EntityBio from '../../components/shared/EntityBio.astro';
 import EntityPager from '../../components/shared/EntityPager.astro';
 import DriverCollageHero from '../../components/drivers/DriversCollageHero.astro';
 
-export async function getStaticPaths() {
-  const data = await getDriversData();
-  if (!data) return [];
-
-  return data.drivers.map((driver) => ({
-    params: { id: driver.driverId },
-  }));
-}
-
 const { id } = Astro.params;
 const detail = id ? await getDriverDetail(id) : null;
 
