@@ -17,8 +17,6 @@ Integra datos dinámicos de **Jolpica F1 API** y **OpenF1 API** para centralizar
 
 ## 📸 Vista Previa
 
-*(Opcional: podés subir 2 o 3 capturas a una carpeta o arrastrarlas directo al editor de GitHub para que genere los links)*
-
 | Vista Desktop | Vista Mobile |
 | :---: | :---: |
 | <img width="1332" height="535" alt="image" src="https://github.com/user-attachments/assets/47b5bfcd-35fb-48a5-85da-80a56e19caa4" /> | <img width="326" height="600" alt="image" src="https://github.com/user-attachments/assets/26326f1d-fb5d-47ea-ba48-ea9b30936969" />
