@@ -11,51 +11,125 @@ const { basePath, prev, next } = Astro.props;
 ---
 
 {(prev || next) && (
-  <nav
-  aria-label="Navegación rápida"
-  class="pointer-events-none fixed inset-y-0 left-0 right-0 z-40 flex items-center justify-between">
-    {/* Botón Anterior (Izquierda) */}
-    {prev ? (
-      <a
-        href={`${basePath}/${prev.id}`}
-        data-pager-prev
-        title={`Anterior: ${prev.label} (${prev.meta})`}
-        class="pointer-events-auto group relative flex h-14 w-8 sm:h-20 sm:w-12 items-center justify-start rounded-r-full border border-l-0 border-line bg-surface/85 shadow-md backdrop-blur-xs transition-all hover:w-10 sm:hover:w-16 hover:bg-surface"
-      >
-        <span aria-hidden="true" class="ml-2 sm:ml-3 text-lg sm:text-xl font-bold text-f1-cyan group-hover:-translate-x-0.5 transition-transform">
-          ‹
-        </span>
-        
-        {/* Tooltip con color de escudería */}
-        <span class="absolute left-full ml-3 pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all bg-surface border border-line text-[11px] font-mono font-bold py-1.5 px-3 rounded-lg shadow-md whitespace-nowrap hidden sm:flex items-center gap-2">
-          <span class="w-1.5 h-1.5 rounded-full" style={`background-color: ${prev.color};`} />
-          <span class="text-ink-muted">{prev.meta}</span>
-          <span class="text-ink">{prev.label}</span>
-        </span>
-      </a>
-    ) : <div />}
+  <>
+    {/* 1. Mobile / Tablet (< lg): barra táctil en flujo */}
+    <nav
+      aria-label="Navegación rápida móvil"
+      class="lg:hidden grid grid-cols-2 gap-2.5 mb-4"
+    >
+      {prev ? (
+        <a
+          href={`${basePath}/${prev.id}`}
+          class="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-surface border border-line hover:bg-muted/70 active:scale-[0.98] transition-all min-w-0"
+        >
+          <span
+            aria-hidden="true"
+            class="text-lg font-bold text-f1-cyan group-hover:-translate-x-0.5 transition-transform shrink-0 leading-none"
+          >
+            ‹
+          </span>
 
-    {/* Botón Siguiente (Derecha) */}
-    {next ? (
-      <a
-        href={`${basePath}/${next.id}`}
-        data-pager-next
-        title={`Siguiente: ${next.label} (${next.meta})`}
-        class="pointer-events-auto group relative flex h-14 w-8 sm:h-20 sm:w-12 items-center justify-end rounded-l-full border border-r-0 border-line bg-surface/85 shadow-md backdrop-blur-xs transition-all hover:w-10 sm:hover:w-16 hover:bg-surface"
-      >
-        {/* Tooltip con color de escudería */}
-        <span class="absolute right-full mr-3 pointer-events-none opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all bg-surface border border-line text-[11px] font-mono font-bold py-1.5 px-3 rounded-lg shadow-md whitespace-nowrap hidden sm:flex items-center gap-2">
-          <span class="text-ink">{next.label}</span>
-          <span class="text-ink-muted">{next.meta}</span>
-          <span class="w-1.5 h-1.5 rounded-full" style={`background-color: ${next.color};`} />
-        </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+              <span
+                class="w-1.5 h-1.5 rounded-full shrink-0"
+                style={`background-color: ${prev.color};`}
+              />
+              <span class="truncate">{prev.meta}</span>
+            </div>
+            <span class="block text-xs sm:text-sm font-bold text-ink truncate">
+              {prev.label}
+            </span>
+          </div>
+        </a>
+      ) : (
+        <div aria-hidden="true" />
+      )}
 
-        <span aria-hidden="true" class="mr-2 sm:mr-3 text-lg sm:text-xl font-bold text-f1-cyan group-hover:translate-x-0.5 transition-transform">
-          ›
-        </span>
-      </a>
-    ) : <div />}
-  </nav>
+      {next ? (
+        <a
+          href={`${basePath}/${next.id}`}
+          class="group flex items-center justify-end gap-2.5 px-3 py-2.5 rounded-xl bg-surface border border-line hover:bg-muted/70 active:scale-[0.98] transition-all min-w-0 text-right"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-end gap-1.5 text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+              <span class="truncate">{next.meta}</span>
+              <span
+                class="w-1.5 h-1.5 rounded-full shrink-0"
+                style={`background-color: ${next.color};`}
+              />
+            </div>
+            <span class="block text-xs sm:text-sm font-bold text-ink truncate">
+              {next.label}
+            </span>
+          </div>
+
+          <span
+            aria-hidden="true"
+            class="text-lg font-bold text-f1-cyan group-hover:translate-x-0.5 transition-transform shrink-0 leading-none"
+          >
+            ›
+          </span>
+        </a>
+      ) : (
+        <div aria-hidden="true" />
+      )}
+    </nav>
+
+    {/* 2. Desktop (lg+): pestañas laterales flotantes */}
+    <nav
+      aria-label="Navegación rápida"
+      class="pointer-events-none fixed inset-y-0 left-0 right-0 z-40 hidden lg:flex items-center justify-between"
+    >
+      {/* Botón Anterior (Izquierda) */}
+      {prev ? (
+        <a
+          href={`${basePath}/${prev.id}`}
+          data-pager-prev
+          title={`Anterior: ${prev.label} (${prev.meta})`}
+          class="pointer-events-auto group relative flex h-20 w-12 items-center justify-start rounded-r-full border border-l-0 border-line bg-surface/85 shadow-md backdrop-blur-xs transition-all hover:w-16 hover:bg-surface"
+        >
+          <span
+            aria-hidden="true"
+            class="ml-3 text-xl font-bold text-f1-cyan group-hover:-translate-x-0.5 transition-transform"
+          >
+            ‹
+          </span>
+
+          {/* Tooltip con color de escudería */}
+          <span class="absolute left-full ml-3 pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all bg-surface border border-line text-[11px] font-mono font-bold py-1.5 px-3 rounded-lg shadow-md whitespace-nowrap flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full" style={`background-color: ${prev.color};`} />
+            <span class="text-ink-muted">{prev.meta}</span>
+            <span class="text-ink">{prev.label}</span>
+          </span>
+        </a>
+      ) : <div />}
+
+      {/* Botón Siguiente (Derecha) */}
+      {next ? (
+        <a
+          href={`${basePath}/${next.id}`}
+          data-pager-next
+          title={`Siguiente: ${next.label} (${next.meta})`}
+          class="pointer-events-auto group relative flex h-20 w-12 items-center justify-end rounded-l-full border border-r-0 border-line bg-surface/85 shadow-md backdrop-blur-xs transition-all hover:w-16 hover:bg-surface"
+        >
+          {/* Tooltip con color de escudería */}
+          <span class="absolute right-full mr-3 pointer-events-none opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all bg-surface border border-line text-[11px] font-mono font-bold py-1.5 px-3 rounded-lg shadow-md whitespace-nowrap flex items-center gap-2">
+            <span class="text-ink">{next.label}</span>
+            <span class="text-ink-muted">{next.meta}</span>
+            <span class="w-1.5 h-1.5 rounded-full" style={`background-color: ${next.color};`} />
+          </span>
+
+          <span
+            aria-hidden="true"
+            class="mr-3 text-xl font-bold text-f1-cyan group-hover:translate-x-0.5 transition-transform"
+          >
+            ›
+          </span>
+        </a>
+      ) : <div />}
+    </nav>
+  </>
 )}
 
 <script>
