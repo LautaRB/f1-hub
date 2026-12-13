@@ -1,0 +1,1016 @@
+{
+  "adelaide": {
+    "length": "3.780 km",
+    "laps": 81,
+    "turns": 16,
+    "totalRaces": 11,
+    "firstYear": 1985,
+    "lastYear": 1995,
+    "lapRecord": {
+      "time": "1:15.381",
+      "driver": "Damon Hill",
+      "year": 1993
+    }
+  },
+  "ain-diab": {
+    "length": "7.618 km",
+    "laps": 53,
+    "turns": 18,
+    "totalRaces": 1,
+    "firstYear": 1958,
+    "lastYear": 1958,
+    "lapRecord": {
+      "time": "2:22.500",
+      "driver": "Stirling Moss",
+      "year": 1958
+    }
+  },
+  "aintree": {
+    "length": "4.828 km",
+    "laps": 75,
+    "turns": 8,
+    "totalRaces": 5,
+    "firstYear": 1955,
+    "lastYear": 1962,
+    "lapRecord": {
+      "time": "1:55.000",
+      "driver": "Jim Clark",
+      "year": 1962
+    }
+  },
+  "albert_park": {
+    "length": "5.278 km",
+    "laps": 58,
+    "turns": 14,
+    "totalRaces": 29,
+    "firstYear": 1996,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:19.813",
+      "driver": "Charles Leclerc",
+      "year": 2024
+    }
+  },
+  "americas": {
+    "length": "5.513 km",
+    "laps": 56,
+    "turns": 20,
+    "totalRaces": 14,
+    "firstYear": 2012,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:36.169",
+      "driver": "Charles Leclerc",
+      "year": 2019
+    }
+  },
+  "anderstorp": {
+    "length": "4.031 km",
+    "laps": 70,
+    "turns": 8,
+    "totalRaces": 6,
+    "firstYear": 1973,
+    "lastYear": 1978,
+    "lapRecord": {
+      "time": "1:24.836",
+      "driver": "Niki Lauda",
+      "year": 1978
+    }
+  },
+  "avus": {
+    "length": "8.300 km",
+    "laps": 60,
+    "turns": 4,
+    "totalRaces": 1,
+    "firstYear": 1959,
+    "lastYear": 1959,
+    "lapRecord": {
+      "time": "2:04.500",
+      "driver": "Tony Brooks",
+      "year": 1959
+    }
+  },
+  "bahrain": {
+    "length": "5.412 km",
+    "laps": 57,
+    "turns": 15,
+    "totalRaces": 22,
+    "firstYear": 2004,
+    "lastYear": 2025,
+    "lapRecord": {
+      "time": "55.404",
+      "driver": "George Russell",
+      "year": 2020
+    }
+  },
+  "baku": {
+    "length": "6.003 km",
+    "laps": 51,
+    "turns": 20,
+    "totalRaces": 10,
+    "firstYear": 2016,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:43.009",
+      "driver": "Charles Leclerc",
+      "year": 2019
+    }
+  },
+  "boavista": {
+    "length": "7.406 km",
+    "laps": 55,
+    "turns": 19,
+    "totalRaces": 2,
+    "firstYear": 1958,
+    "lastYear": 1960,
+    "lapRecord": {
+      "time": "2:27.530",
+      "driver": "John Surtees",
+      "year": 1960
+    }
+  },
+  "brands_hatch": {
+    "length": "4.207 km",
+    "laps": 75,
+    "turns": 9,
+    "totalRaces": 14,
+    "firstYear": 1964,
+    "lastYear": 1986,
+    "lapRecord": {
+      "time": "1:09.593",
+      "driver": "Nigel Mansell",
+      "year": 1986
+    }
+  },
+  "bremgarten": {
+    "length": "7.280 km",
+    "laps": 66,
+    "turns": 13,
+    "totalRaces": 5,
+    "firstYear": 1950,
+    "lastYear": 1954,
+    "lapRecord": {
+      "time": "2:39.700",
+      "driver": "Juan Manuel Fangio",
+      "year": 1954
+    }
+  },
+  "buddh": {
+    "length": "5.125 km",
+    "laps": 60,
+    "turns": 16,
+    "totalRaces": 3,
+    "firstYear": 2011,
+    "lastYear": 2013,
+    "lapRecord": {
+      "time": "1:27.249",
+      "driver": "Sebastian Vettel",
+      "year": 2011
+    }
+  },
+  "catalunya": {
+    "length": "4.657 km",
+    "laps": 66,
+    "turns": 14,
+    "totalRaces": 36,
+    "firstYear": 1991,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:15.641",
+      "driver": "Giancarlo Fisichella",
+      "year": 2005
+    }
+  },
+  "charade": {
+    "length": "8.055 km",
+    "laps": 38,
+    "turns": 48,
+    "totalRaces": 4,
+    "firstYear": 1965,
+    "lastYear": 1972,
+    "lapRecord": {
+      "time": "2:53.900",
+      "driver": "Chris Amon",
+      "year": 1972
+    }
+  },
+  "dallas": {
+    "length": "3.901 km",
+    "laps": 67,
+    "turns": 23,
+    "totalRaces": 1,
+    "firstYear": 1984,
+    "lastYear": 1984,
+    "lapRecord": {
+      "time": "1:45.353",
+      "driver": "Niki Lauda",
+      "year": 1984
+    }
+  },
+  "detroit": {
+    "length": "4.023 km",
+    "laps": 63,
+    "turns": 22,
+    "totalRaces": 7,
+    "firstYear": 1982,
+    "lastYear": 1988,
+    "lapRecord": {
+      "time": "1:40.464",
+      "driver": "Ayrton Senna",
+      "year": 1987
+    }
+  },
+  "dijon": {
+    "length": "3.801 km",
+    "laps": 79,
+    "turns": 12,
+    "totalRaces": 6,
+    "firstYear": 1974,
+    "lastYear": 1984,
+    "lapRecord": {
+      "time": "1:00.000",
+      "driver": "Jody Scheckter",
+      "year": 1974
+    }
+  },
+  "donington": {
+    "length": "4.023 km",
+    "laps": 76,
+    "turns": 12,
+    "totalRaces": 1,
+    "firstYear": 1993,
+    "lastYear": 1993,
+    "lapRecord": {
+      "time": "1:18.029",
+      "driver": "Ayrton Senna",
+      "year": 1993
+    }
+  },
+  "essarts": {
+    "length": "6.542 km",
+    "laps": 60,
+    "turns": 12,
+    "totalRaces": 5,
+    "firstYear": 1952,
+    "lastYear": 1968,
+    "lapRecord": {
+      "time": "2:11.400",
+      "driver": "Jack Brabham",
+      "year": 1964
+    }
+  },
+  "estoril": {
+    "length": "4.360 km",
+    "laps": 70,
+    "turns": 13,
+    "totalRaces": 13,
+    "firstYear": 1984,
+    "lastYear": 1996,
+    "lapRecord": {
+      "time": "1:14.859",
+      "driver": "Damon Hill",
+      "year": 1993
+    }
+  },
+  "fuji": {
+    "length": "4.563 km",
+    "laps": 67,
+    "turns": 16,
+    "totalRaces": 4,
+    "firstYear": 1976,
+    "lastYear": 2008,
+    "lapRecord": {
+      "time": "1:14.300",
+      "driver": "Jody Scheckter",
+      "year": 1977
+    }
+  },
+  "galvez": {
+    "length": "4.259 km",
+    "laps": 72,
+    "turns": 19,
+    "totalRaces": 20,
+    "firstYear": 1953,
+    "lastYear": 1998,
+    "lapRecord": {
+      "time": "1:11.220",
+      "driver": "Emerson Fittipaldi",
+      "year": 1973
+    }
+  },
+  "george": {
+    "length": "3.920 km",
+    "laps": 85,
+    "turns": 9,
+    "totalRaces": 3,
+    "firstYear": 1962,
+    "lastYear": 1965,
+    "lapRecord": {
+      "time": "1:27.600",
+      "driver": "Jim Clark",
+      "year": 1965
+    }
+  },
+  "hockenheimring": {
+    "length": "4.574 km",
+    "laps": 64,
+    "turns": 17,
+    "totalRaces": 37,
+    "firstYear": 1970,
+    "lastYear": 2019,
+    "lapRecord": {
+      "time": "1:13.780",
+      "driver": "Kimi Räikkönen",
+      "year": 2004
+    }
+  },
+  "hungaroring": {
+    "length": "4.381 km",
+    "laps": 70,
+    "turns": 14,
+    "totalRaces": 41,
+    "firstYear": 1986,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:16.207",
+      "driver": "Michael Schumacher",
+      "year": 2002
+    }
+  },
+  "imola": {
+    "length": "4.909 km",
+    "laps": 63,
+    "turns": 19,
+    "totalRaces": 32,
+    "firstYear": 1980,
+    "lastYear": 2025,
+    "lapRecord": {
+      "time": "1:15.484",
+      "driver": "Lewis Hamilton",
+      "year": 2020
+    }
+  },
+  "indianapolis": {
+    "length": "4.192 km",
+    "laps": 73,
+    "turns": 13,
+    "totalRaces": 19,
+    "firstYear": 1950,
+    "lastYear": 2007,
+    "lapRecord": {
+      "time": "1:01.590",
+      "driver": "Jim Rathmann",
+      "year": 1960
+    }
+  },
+  "interlagos": {
+    "length": "4.309 km",
+    "laps": 71,
+    "turns": 15,
+    "totalRaces": 43,
+    "firstYear": 1973,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:10.540",
+      "driver": "Valtteri Bottas",
+      "year": 2018
+    }
+  },
+  "istanbul": {
+    "length": "5.338 km",
+    "laps": 58,
+    "turns": 14,
+    "totalRaces": 9,
+    "firstYear": 2005,
+    "lastYear": 2021,
+    "lapRecord": {
+      "time": "1:24.770",
+      "driver": "Juan Pablo Montoya",
+      "year": 2005
+    }
+  },
+  "jacarepagua": {
+    "length": "5.031 km",
+    "laps": 61,
+    "turns": 11,
+    "totalRaces": 10,
+    "firstYear": 1978,
+    "lastYear": 1989,
+    "lapRecord": {
+      "time": "1:32.507",
+      "driver": "Riccardo Patrese",
+      "year": 1989
+    }
+  },
+  "jarama": {
+    "length": "3.314 km",
+    "laps": 80,
+    "turns": 14,
+    "totalRaces": 9,
+    "firstYear": 1968,
+    "lastYear": 1981,
+    "lapRecord": {
+      "time": "1:16.440",
+      "driver": "Gilles Villeneuve",
+      "year": 1979
+    }
+  },
+  "jeddah": {
+    "length": "6.174 km",
+    "laps": 50,
+    "turns": 27,
+    "totalRaces": 5,
+    "firstYear": 2021,
+    "lastYear": 2025,
+    "lapRecord": {
+      "time": "1:30.734",
+      "driver": "Lewis Hamilton",
+      "year": 2021
+    }
+  },
+  "jerez": {
+    "length": "4.428 km",
+    "laps": 69,
+    "turns": 15,
+    "totalRaces": 7,
+    "firstYear": 1986,
+    "lastYear": 1997,
+    "lapRecord": {
+      "time": "1:23.135",
+      "driver": "Heinz-Harald Frentzen",
+      "year": 1997
+    }
+  },
+  "kyalami": {
+    "length": "4.261 km",
+    "laps": 72,
+    "turns": 13,
+    "totalRaces": 20,
+    "firstYear": 1967,
+    "lastYear": 1993,
+    "lapRecord": {
+      "time": "1:08.149",
+      "driver": "Keke Rosberg",
+      "year": 1985
+    }
+  },
+  "las_vegas": {
+    "length": "3.650 km",
+    "laps": 75,
+    "turns": 14,
+    "totalRaces": 2,
+    "firstYear": 1981,
+    "lastYear": 1982,
+    "lapRecord": {
+      "time": "1:19.639",
+      "driver": "Michele Alboreto",
+      "year": 1982
+    }
+  },
+  "lemans": {
+    "length": "4.185 km",
+    "laps": 80,
+    "turns": 14,
+    "totalRaces": 1,
+    "firstYear": 1967,
+    "lastYear": 1967,
+    "lapRecord": {
+      "time": "1:36.700",
+      "driver": "Graham Hill",
+      "year": 1967
+    }
+  },
+  "long_beach": {
+    "length": "3.275 km",
+    "laps": 75,
+    "turns": 18,
+    "totalRaces": 8,
+    "firstYear": 1976,
+    "lastYear": 1983,
+    "lapRecord": {
+      "time": "1:19.830",
+      "driver": "Nelson Piquet",
+      "year": 1980
+    }
+  },
+  "losail": {
+    "length": "5.419 km",
+    "laps": 57,
+    "turns": 16,
+    "totalRaces": 5,
+    "firstYear": 2021,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:22.384",
+      "driver": "Lando Norris",
+      "year": 2024
+    }
+  },
+  "madring": {
+    "length": "5.416 km",
+    "laps": 57,
+    "turns": 22,
+    "totalRaces": 1,
+    "firstYear": 2026,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:35.587",
+      "driver": "George Russell",
+      "year": 2026
+    }
+  },
+  "magny_cours": {
+    "length": "4.411 km",
+    "laps": 70,
+    "turns": 17,
+    "totalRaces": 18,
+    "firstYear": 1991,
+    "lastYear": 2008,
+    "lapRecord": {
+      "time": "1:15.045",
+      "driver": "David Coulthard",
+      "year": 2002
+    }
+  },
+  "marina_bay": {
+    "length": "4.927 km",
+    "laps": 62,
+    "turns": 19,
+    "totalRaces": 17,
+    "firstYear": 2008,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:33.808",
+      "driver": "Lewis Hamilton",
+      "year": 2025
+    }
+  },
+  "miami": {
+    "length": "5.412 km",
+    "laps": 57,
+    "turns": 19,
+    "totalRaces": 5,
+    "firstYear": 2022,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:29.708",
+      "driver": "Max Verstappen",
+      "year": 2023
+    }
+  },
+  "monaco": {
+    "length": "3.337 km",
+    "laps": 78,
+    "turns": 19,
+    "totalRaces": 72,
+    "firstYear": 1950,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:12.909",
+      "driver": "Lewis Hamilton",
+      "year": 2021
+    }
+  },
+  "monsanto": {
+    "length": "5.440 km",
+    "laps": 62,
+    "turns": 9,
+    "totalRaces": 1,
+    "firstYear": 1959,
+    "lastYear": 1959,
+    "lapRecord": {
+      "time": "2:05.070",
+      "driver": "Stirling Moss",
+      "year": 1959
+    }
+  },
+  "montjuic": {
+    "length": "3.791 km",
+    "laps": 29,
+    "turns": 12,
+    "totalRaces": 4,
+    "firstYear": 1969,
+    "lastYear": 1975,
+    "lapRecord": {
+      "time": "1:23.800",
+      "driver": "Ronnie Peterson",
+      "year": 1973
+    }
+  },
+  "monza": {
+    "length": "5.793 km",
+    "laps": 53,
+    "turns": 11,
+    "totalRaces": 76,
+    "firstYear": 1950,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:20.901",
+      "driver": "Lando Norris",
+      "year": 2025
+    }
+  },
+  "mosport": {
+    "length": "3.957 km",
+    "laps": 80,
+    "turns": 10,
+    "totalRaces": 8,
+    "firstYear": 1967,
+    "lastYear": 1977,
+    "lapRecord": {
+      "time": "1:13.299",
+      "driver": "Mario Andretti",
+      "year": 1977
+    }
+  },
+  "mugello": {
+    "length": "5.245 km",
+    "laps": 59,
+    "turns": 15,
+    "totalRaces": 1,
+    "firstYear": 2020,
+    "lastYear": 2020,
+    "lapRecord": {
+      "time": "1:18.833",
+      "driver": "Lewis Hamilton",
+      "year": 2020
+    }
+  },
+  "nivelles": {
+    "length": "3.724 km",
+    "laps": 85,
+    "turns": 7,
+    "totalRaces": 2,
+    "firstYear": 1972,
+    "lastYear": 1974,
+    "lapRecord": {
+      "time": "1:11.310",
+      "driver": "Denny Hulme",
+      "year": 1974
+    }
+  },
+  "nurburgring": {
+    "length": "5.148 km",
+    "laps": 60,
+    "turns": 15,
+    "totalRaces": 41,
+    "firstYear": 1951,
+    "lastYear": 2020,
+    "lapRecord": {
+      "time": "1:18.354",
+      "driver": "Juan Pablo Montoya",
+      "year": 2001
+    }
+  },
+  "okayama": {
+    "length": "3.703 km",
+    "laps": 83,
+    "turns": 13,
+    "totalRaces": 2,
+    "firstYear": 1994,
+    "lastYear": 1995,
+    "lapRecord": {
+      "time": "1:14.023",
+      "driver": "Michael Schumacher",
+      "year": 1994
+    }
+  },
+  "pedralbes": {
+    "length": "6.316 km",
+    "laps": 80,
+    "turns": 6,
+    "totalRaces": 2,
+    "firstYear": 1951,
+    "lastYear": 1954,
+    "lapRecord": {
+      "time": "2:16.930",
+      "driver": "Juan Manuel Fangio",
+      "year": 1951
+    }
+  },
+  "pescara": {
+    "length": "25.579 km",
+    "laps": 18,
+    "turns": 24,
+    "totalRaces": 1,
+    "firstYear": 1957,
+    "lastYear": 1957,
+    "lapRecord": {
+      "time": "9:44.600",
+      "driver": "Stirling Moss",
+      "year": 1957
+    }
+  },
+  "phoenix": {
+    "length": "3.721 km",
+    "laps": 81,
+    "turns": 15,
+    "totalRaces": 3,
+    "firstYear": 1989,
+    "lastYear": 1991,
+    "lapRecord": {
+      "time": "1:26.758",
+      "driver": "Jean Alesi",
+      "year": 1991
+    }
+  },
+  "portimao": {
+    "length": "4.653 km",
+    "laps": 66,
+    "turns": 15,
+    "totalRaces": 2,
+    "firstYear": 2020,
+    "lastYear": 2021,
+    "lapRecord": {
+      "time": "1:18.750",
+      "driver": "Lewis Hamilton",
+      "year": 2020
+    }
+  },
+  "red_bull_ring": {
+    "length": "4.326 km",
+    "laps": 71,
+    "turns": 10,
+    "totalRaces": 40,
+    "firstYear": 1970,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:05.619",
+      "driver": "Carlos Sainz Jr.",
+      "year": 2020
+    }
+  },
+  "reims": {
+    "length": "8.302 km",
+    "laps": 48,
+    "turns": 7,
+    "totalRaces": 11,
+    "firstYear": 1950,
+    "lastYear": 1966,
+    "lapRecord": {
+      "time": "2:11.300",
+      "driver": "Lorenzo Bandini",
+      "year": 1966
+    }
+  },
+  "ricard": {
+    "length": "5.842 km",
+    "laps": 53,
+    "turns": 15,
+    "totalRaces": 18,
+    "firstYear": 1971,
+    "lastYear": 2022,
+    "lapRecord": {
+      "time": "1:08.012",
+      "driver": "Nigel Mansell",
+      "year": 1990
+    }
+  },
+  "riverside": {
+    "length": "5.271 km",
+    "laps": 75,
+    "turns": 9,
+    "totalRaces": 1,
+    "firstYear": 1960,
+    "lastYear": 1960,
+    "lapRecord": {
+      "time": "1:56.300",
+      "driver": "Jack Brabham",
+      "year": 1960
+    }
+  },
+  "rodriguez": {
+    "length": "4.304 km",
+    "laps": 71,
+    "turns": 17,
+    "totalRaces": 26,
+    "firstYear": 1963,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:16.788",
+      "driver": "Nigel Mansell",
+      "year": 1991
+    }
+  },
+  "sebring": {
+    "length": "8.360 km",
+    "laps": 42,
+    "turns": 17,
+    "totalRaces": 1,
+    "firstYear": 1959,
+    "lastYear": 1959,
+    "lapRecord": {
+      "time": "3:05.000",
+      "driver": "Maurice Trintignant",
+      "year": 1959
+    }
+  },
+  "sepang": {
+    "length": "5.543 km",
+    "laps": 55,
+    "turns": 15,
+    "totalRaces": 20,
+    "firstYear": 1999,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:34.080",
+      "driver": "Sebastian Vettel",
+      "year": 2017
+    }
+  },
+  "shanghai": {
+    "length": "5.451 km",
+    "laps": 56,
+    "turns": 16,
+    "totalRaces": 19,
+    "firstYear": 2004,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:32.238",
+      "driver": "Michael Schumacher",
+      "year": 2004
+    }
+  },
+  "silverstone": {
+    "length": "5.891 km",
+    "laps": 52,
+    "turns": 18,
+    "totalRaces": 61,
+    "firstYear": 1950,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:09.832",
+      "driver": "Nigel Mansell",
+      "year": 1987
+    }
+  },
+  "sochi": {
+    "length": "5.848 km",
+    "laps": 53,
+    "turns": 18,
+    "totalRaces": 8,
+    "firstYear": 2014,
+    "lastYear": 2021,
+    "lapRecord": {
+      "time": "1:35.761",
+      "driver": "Lewis Hamilton",
+      "year": 2019
+    }
+  },
+  "spa": {
+    "length": "7.004 km",
+    "laps": 44,
+    "turns": 19,
+    "totalRaces": 59,
+    "firstYear": 1950,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:44.701",
+      "driver": "Sergio Pérez",
+      "year": 2024
+    }
+  },
+  "suzuka": {
+    "length": "5.807 km",
+    "laps": 53,
+    "turns": 18,
+    "totalRaces": 36,
+    "firstYear": 1987,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:30.965",
+      "driver": "Kimi Antonelli",
+      "year": 2025
+    }
+  },
+  "tremblant": {
+    "length": "4.265 km",
+    "laps": 90,
+    "turns": 15,
+    "totalRaces": 2,
+    "firstYear": 1968,
+    "lastYear": 1970,
+    "lapRecord": {
+      "time": "1:32.200",
+      "driver": "Clay Regazzoni",
+      "year": 1970
+    }
+  },
+  "valencia": {
+    "length": "5.419 km",
+    "laps": 57,
+    "turns": 25,
+    "totalRaces": 5,
+    "firstYear": 2008,
+    "lastYear": 2012,
+    "lapRecord": {
+      "time": "1:38.683",
+      "driver": "Timo Glock",
+      "year": 2009
+    }
+  },
+  "vegas": {
+    "length": "3.650 km",
+    "laps": 75,
+    "turns": 14,
+    "totalRaces": 2,
+    "firstYear": 1981,
+    "lastYear": 1982,
+    "lapRecord": {
+      "time": "1:19.639",
+      "driver": "Michele Alboreto",
+      "year": 1982
+    }
+  },
+  "villeneuve": {
+    "length": "4.361 km",
+    "laps": 68,
+    "turns": 14,
+    "totalRaces": 45,
+    "firstYear": 1978,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:13.078",
+      "driver": "Valtteri Bottas",
+      "year": 2019
+    }
+  },
+  "watkins_glen": {
+    "length": "5.435 km",
+    "laps": 59,
+    "turns": 11,
+    "totalRaces": 20,
+    "firstYear": 1961,
+    "lastYear": 1980,
+    "lapRecord": {
+      "time": "1:02.740",
+      "driver": "Jacky Ickx",
+      "year": 1970
+    }
+  },
+  "yas_marina": {
+    "length": "5.281 km",
+    "laps": 58,
+    "turns": 16,
+    "totalRaces": 18,
+    "firstYear": 2009,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:25.637",
+      "driver": "Kevin Magnussen",
+      "year": 2024
+    }
+  },
+  "yeongam": {
+    "length": "5.615 km",
+    "laps": 55,
+    "turns": 18,
+    "totalRaces": 4,
+    "firstYear": 2010,
+    "lastYear": 2013,
+    "lapRecord": {
+      "time": "1:39.605",
+      "driver": "Sebastian Vettel",
+      "year": 2011
+    }
+  },
+  "zandvoort": {
+    "length": "4.259 km",
+    "laps": 72,
+    "turns": 14,
+    "totalRaces": 36,
+    "firstYear": 1952,
+    "lastYear": 2026,
+    "lapRecord": {
+      "time": "1:11.097",
+      "driver": "Lewis Hamilton",
+      "year": 2021
+    }
+  },
+  "zeltweg": {
+    "length": "3.186 km",
+    "laps": 105,
+    "turns": 4,
+    "totalRaces": 1,
+    "firstYear": 1964,
+    "lastYear": 1964,
+    "lapRecord": {
+      "time": "1:10.560",
+      "driver": "Dan Gurney",
+      "year": 1964
+    }
+  },
+  "zolder": {
+    "length": "4.262 km",
+    "laps": 70,
+    "turns": 15,
+    "totalRaces": 10,
+    "firstYear": 1973,
+    "lastYear": 1984,
+    "lapRecord": {
+      "time": "1:19.294",
+      "driver": "René Arnoux",
+      "year": 1984
+    }
+  }
+}

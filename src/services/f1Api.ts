@@ -5,6 +5,7 @@ import { getTeamColor, getFlagUrl } from '../config/f1Meta';
 import { getCountryNameEs as translateNationality } from '../config/f1Meta';
 import { getDynamicTrackMap } from './trackMapAPi';
 import { getWikiSummaryEs, type WikiSummary } from './wikiApi';
+import f1dbCircuitsRaw from '../data/f1db-circuits.json';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -35,14 +36,38 @@ async function fetchJolpica(url: string, retries = 2): Promise<Response> {
   throw new Error('HTTP Error: Max retries reached');
 }
 
-const telemetryCache = new Map<string, { data: CircuitTelemetryConfig; expiresAt: number }>();
+interface F1DBCircuitEntry {
+  length: string | null;
+  laps: number | null;
+  turns: number | null;
+  totalRaces: number;
+  firstYear: number | null;
+  lastYear: number | null;
+  lapRecord: { time: string; driver: string; year: number } | null;
+}
+
+const f1dbCircuits = f1dbCircuitsRaw as Record<string, F1DBCircuitEntry>;
+
+const isValidValue = (val?: string | null) =>
+  Boolean(val && val.trim() !== '' && val !== 'N/A');
+
+export type CircuitTelemetryExtended = CircuitTelemetryConfig & {
+  turns?: number | null;
+  totalRaces?: number;
+  yearsLabel?: string | null;
+};
+
+const telemetryCache = new Map<
+  string,
+  { data: CircuitTelemetryExtended; expiresAt: number }
+>();
 
 export async function getCircuitTelemetry(
   circuitId: string,
   season?: string,
   raceDate?: string,
   fallbackSvgPath?: string | null
-): Promise<CircuitTelemetryConfig> {
+): Promise<CircuitTelemetryExtended> {
   const cacheKey = `${circuitId}-${season ?? 'historic'}-${raceDate ?? ''}`;
   const cached = telemetryCache.get(cacheKey);
   if (cached && Date.now() < cached.expiresAt) {
@@ -50,12 +75,40 @@ export async function getCircuitTelemetry(
   }
 
   const specs = getCircuitSpecs(circuitId);
+  const f1db = f1dbCircuits[circuitId];
   const dynamicMap =
     season && raceDate ? await getDynamicTrackMap(season, raceDate) : null;
 
-  const telemetry: CircuitTelemetryConfig = {
+  const yearsLabel =
+    f1db?.firstYear && f1db?.lastYear
+      ? f1db.firstYear === f1db.lastYear
+        ? `${f1db.firstYear}`
+        : `${f1db.firstYear}–${f1db.lastYear}`
+      : null;
+
+  const specsTopSpeed =
+    'topSpeed' in specs ? (specs as { topSpeed?: string }).topSpeed : undefined;
+
+  const f1dbLapRecord = f1db?.lapRecord
+    ? {
+        time: f1db.lapRecord.time,
+        driver: f1db.lapRecord.driver,
+        year: String(f1db.lapRecord.year),
+      }
+    : undefined;
+
+  const telemetry: CircuitTelemetryExtended = {
     ...specs,
     circuitId,
+    length: isValidValue(specs.length) ? specs.length : (f1db?.length ?? ''),
+    laps: specs.laps > 0 ? specs.laps : (f1db?.laps ?? 0),
+    topSpeed: isValidValue(specsTopSpeed) ? specsTopSpeed : '',
+    lapRecord: isValidValue(specs.lapRecord?.time)
+      ? specs.lapRecord
+      : f1dbLapRecord,
+    turns: f1db?.turns ?? null,
+    totalRaces: f1db?.totalRaces ?? 0,
+    yearsLabel,
     svgPath: getLatestCircuitSvg(circuitId) || fallbackSvgPath || '',
     dynamicMap: dynamicMap ?? undefined,
   };

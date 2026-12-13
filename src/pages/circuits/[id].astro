@@ -12,15 +12,16 @@ if (!circuit) {
   return Astro.redirect('/circuits/circuits');
 }
 
-const telemetry =
-  circuit.inCurrentSeason && circuit.seasonData
-    ? await getCircuitTelemetry(
-        circuit.circuitId,
-        circuit.seasonData.season,
-        circuit.seasonData.date,
-        circuit.svgPath
-      )
-    : null;
+// 1. Se carga SIEMPRE (temporada actual e históricos) para traer datos de F1DB
+const telemetry = await getCircuitTelemetry(
+  circuit.circuitId,
+  circuit.inCurrentSeason ? circuit.seasonData?.season : undefined,
+  circuit.inCurrentSeason ? circuit.seasonData?.date : undefined,
+  circuit.svgPath
+);
+
+const isDebutPending = (telemetry.totalRaces ?? 0) === 0 && circuit.inCurrentSeason;
+const emptyMsg = isDebutPending ? 'Pendiente de debut' : 'Sin registro oficial';
 ---
 
 <Layout title={`${circuit.circuitName} — F1 Hub`}>
@@ -71,46 +72,14 @@ const telemetry =
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Columna izquierda -->
       <div class="lg:col-span-8 flex flex-col gap-5">
-        {telemetry ? (
-          <>
-            <CircuitMap
-              circuitId={circuit.circuitId}
-              telemetry={telemetry}
-              circuitName={circuit.circuitName}
-              topSpeed={telemetry.topSpeed}
-            />
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div class="bg-surface border border-line rounded-xl p-4 relative">
-                <span class="w-2 h-2 rounded-full bg-red-600 absolute top-3.5 right-3.5"></span>
-                <span class="text-xs text-ink-muted block mb-1">Longitud:</span>
-                <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.length}</span>
-              </div>
-
-              <div class="bg-surface border border-line rounded-xl p-4 relative">
-                <span class="w-2 h-2 rounded-full bg-red-600 absolute top-3.5 right-3.5"></span>
-                <span class="text-xs text-ink-muted block mb-1">Vueltas:</span>
-                <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.laps}</span>
-              </div>
-
-              <div class="bg-surface border border-line rounded-xl p-4 relative">
-                <span class="w-2 h-2 rounded-full bg-red-600 absolute top-3.5 right-3.5"></span>
-                <span class="text-xs text-ink-muted block mb-1">Top Speed:</span>
-                <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.topSpeed || 'N/A'}</span>
-              </div>
-
-              <div class="bg-surface border border-line rounded-xl p-4 relative">
-                <span class="w-2 h-2 rounded-full bg-red-600 absolute top-3.5 right-3.5"></span>
-                <span class="text-xs text-ink-muted block mb-1">Récord de Vuelta:</span>
-                <div class="flex flex-col">
-                  <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.lapRecord?.time || 'N/A'}</span>
-                  <span class="text-[10px] text-ink-muted truncate">
-                    {telemetry.lapRecord ? `${telemetry.lapRecord.driver} (${telemetry.lapRecord.year})` : ''}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </>
+        <!-- 2A. El ternario ahora solo elige entre el mapa interactivo (actual) y el trazado SVG (histórico) -->
+        {circuit.inCurrentSeason ? (
+          <CircuitMap
+            circuitId={circuit.circuitId}
+            telemetry={telemetry}
+            circuitName={circuit.circuitName}
+            topSpeed={telemetry.topSpeed}
+          />
         ) : (
           <section class="bg-surface border border-line rounded-2xl p-6 flex flex-col">
             <div class="flex items-center justify-between border-b border-line pb-3 mb-6">
@@ -131,8 +100,8 @@ const telemetry =
                 <img
                   src={circuit.svgPath}
                   alt={`Trazado de ${circuit.circuitName}`}
-                  loading="lazy"
-                  class="max-h-full max-w-full object-contain invert dark:invert-0 opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-200"
+                  loading="eager"
+                  class="max-h-full max-w-full object-contain invert dark:invert-0 opacity-85 transition-all duration-200"
                 />
               ) : (
                 <p class="font-mono text-xs text-slate-500 uppercase tracking-wider">
@@ -142,6 +111,89 @@ const telemetry =
             </div>
           </section>
         )}
+
+        <!-- 2B. Grid de 4 KPIs afuera del ternario: visible en TODOS los circuitos y sin "N/A" -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- Longitud -->
+          <div class="bg-surface border border-line rounded-xl p-4 relative">
+            <span class="w-2 h-2 rounded-full bg-red-600 absolute top-3.5 right-3.5"></span>
+            <span class="text-xs text-ink-muted block mb-1">Longitud</span>
+            {telemetry.length ? (
+              <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.length}</span>
+            ) : (
+              <span class="text-xs font-mono uppercase tracking-wider text-ink-muted block mt-1.5">
+                {emptyMsg}
+              </span>
+            )}
+          </div>
+
+          <!-- Vueltas -->
+          <div class="bg-surface border border-line rounded-xl p-4 relative">
+            <span class="w-2 h-2 rounded-full bg-red-600 absolute top-3.5 right-3.5"></span>
+            <span class="text-xs text-ink-muted block mb-1">Vueltas</span>
+            {telemetry.laps > 0 ? (
+              <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.laps}</span>
+            ) : (
+              <span class="text-xs font-mono uppercase tracking-wider text-ink-muted block mt-1.5">
+                {emptyMsg}
+              </span>
+            )}
+          </div>
+
+          <!-- Top Speed (modernos) / Curvas o Ediciones F1 (históricos y sin telemetría) -->
+          <div class="bg-surface border border-line rounded-xl p-4 relative">
+            <span class="w-2 h-2 rounded-full bg-red-600 absolute top-3.5 right-3.5"></span>
+            {telemetry.topSpeed ? (
+              <>
+                <span class="text-xs text-ink-muted block mb-1">Top Speed</span>
+                <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.topSpeed}</span>
+              </>
+            ) : telemetry.turns ? (
+              <>
+                <span class="text-xs text-ink-muted block mb-1">Curvas</span>
+                <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.turns}</span>
+                {telemetry.totalRaces ? (
+                  <span class="text-[10px] text-ink-muted block font-mono">
+                    {telemetry.totalRaces} GPs {telemetry.yearsLabel ? `(${telemetry.yearsLabel})` : ''}
+                  </span>
+                ) : null}
+              </>
+            ) : telemetry.totalRaces ? (
+              <>
+                <span class="text-xs text-ink-muted block mb-1">Ediciones F1</span>
+                <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.totalRaces} GPs</span>
+                {telemetry.yearsLabel && (
+                  <span class="text-[10px] text-ink-muted block font-mono">{telemetry.yearsLabel}</span>
+                )}
+              </>
+            ) : (
+              <>
+                <span class="text-xs text-ink-muted block mb-1">Top Speed</span>
+                <span class="text-xs font-mono uppercase tracking-wider text-ink-muted block mt-1.5">
+                  Sin telemetría
+                </span>
+              </>
+            )}
+          </div>
+
+          <!-- Récord de Vuelta -->
+          <div class="bg-surface border border-line rounded-xl p-4 relative">
+            <span class="w-2 h-2 rounded-full bg-red-600 absolute top-3.5 right-3.5"></span>
+            <span class="text-xs text-ink-muted block mb-1">Récord de Vuelta</span>
+            {telemetry.lapRecord?.time ? (
+              <div class="flex flex-col">
+                <span class="text-xl lg:text-2xl font-black text-ink">{telemetry.lapRecord.time}</span>
+                <span class="text-[10px] text-ink-muted truncate">
+                  {telemetry.lapRecord.driver} ({telemetry.lapRecord.year})
+                </span>
+              </div>
+            ) : (
+              <span class="text-xs font-mono uppercase tracking-wider text-ink-muted block mt-1.5">
+                {emptyMsg}
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
       <!-- Columna derecha: Datos + Clima en vivo -->
