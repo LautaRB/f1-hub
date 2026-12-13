@@ -1,43 +1,58 @@
-# Astro Starter Kit: Minimal
+# 🏎️ F1 Hub — Telemetry & Race Control
 
-```sh
-npm create astro@latest -- --template minimal
-```
+![Astro](https://img.shields.io/badge/Astro-SSR-BC52EE?logo=astro&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?logo=tailwindcss&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
+![Jolpica F1](https://img.shields.io/badge/API-Jolpica_F1-E10600?logo=formula1&logoColor=white)
+![OpenF1](https://img.shields.io/badge/API-OpenF1-0EA5E9)
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Plataforma web informativa y de seguimiento de la **Fórmula 1**, diseñada bajo una estética *Dark Mode* minimalista inspirada en las gráficas de telemetría y control de carrera. Construida con **Astro (SSR)**, **Tailwind CSS** y **TypeScript**, desplegada en **Vercel**.
 
-## 🚀 Project Structure
+Integra datos dinámicos de **Jolpica F1 API** y **OpenF1 API** para centralizar el calendario de la temporada, tablas de campeonatos actualizadas, perfiles visuales de pilotos y escuderías, fichas técnicas de circuitos y detección automática del estado de cada fin de semana de carrera.
 
-Inside of your Astro project, you'll see the following folders and files:
+> 🌐 **Sitio en vivo:** [F1 Hub](https://f1hub.dev)
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+---
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## 📸 Vista Previa
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+| Vista Desktop | Vista Mobile |
+| :---: | :---: |
+| <img width="1332" height="535" alt="image" src="https://github.com/user-attachments/assets/47b5bfcd-35fb-48a5-85da-80a56e19caa4" /> | <img width="326" height="600" alt="image" src="https://github.com/user-attachments/assets/26326f1d-fb5d-47ea-ba48-ea9b30936969" />
 
-Any static assets, like images, can be placed in the `public/` directory.
+---
 
-## 🧞 Commands
+## 🔑 Funcionalidades Principales
 
-All commands are run from the root of the project, from a terminal:
+- **Dashboard de Control de Carrera & Modo Off-Season:** Muestra el próximo Gran Premio con horarios convertidos a hora local, mapa del circuito y especificaciones de pista. Al cerrar la temporada, cambia automáticamente a una vista de fin de año con los campeones vigentes y un contador regresivo hacia la próxima temporada.
+- **Indicador de Estado Dinámico (`Status`):** Badge en la barra de navegación que evalúa el calendario oficial para reflejar en tiempo real la instancia del campeonato (`RACE DAY` / `NEXT GP`).
+- **Campeonatos de Pilotos y Constructores:** Tablas actualizadas fecha a fecha con puntos, victorias e identidad cromática oficial de cada escudería.
+- **Perfiles de Pilotos y Equipos:** Fichas detalladas con composiciones fotográficas personalizadas, estadísticas de temporada y navegación ágil entre perfiles con paginador dedicado para dispositivos móviles.
+- **Circuitos y Calendario Completo:** Recorrido dinámico por las fechas y trazados de la temporada vigente, diferenciando circuitos activos y datos técnicos clave.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+---
 
-## 👀 Want to learn more?
+## 📡 Fuentes de Datos
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+La aplicación combina dos APIs abiertas para cubrir tanto la información estructural del campeonato como datos complementarios sin necesidad de mantener una base de datos propia:
+
+| Fuente | Rol en la plataforma |
+| :--- | :--- |
+| **Jolpica F1 API** | Calendario oficial, sesiones, resultados históricos, circuitos y tablas de posiciones de pilotos y constructores. |
+| **OpenF1 API** | Datos complementarios de pilotos, equipos y contexto de sesiones en pista. |
+
+---
+
+## ⚡ Decisiones Técnicas y Rendimiento
+
+- **Renderizado bajo demanda (SSR en Vercel):** Se migró de generación estática a SSR con `@astrojs/vercel` para evitar límites de tasa (*HTTP 429*) durante el build y asegurar datos siempre frescos tras cada sesión sin depender de reconstrucciones manuales.
+- **Optimización de activos gráficos:** Procesamiento y compresión de imágenes de pilotos y escuderías en formato **WebP** mediante **Sharp**, reduciendo drásticamente el peso inicial y mejorando los tiempos de carga.
+- **Arquitectura ligera sin frameworks pesados en cliente:** Construido con componentes nativos de Astro y TypeScript estricto, hidratando únicamente la lógica indispensable en el navegador (contadores y navegación interactiva).
+- **Diseño Responsive & Mobile-First:** Navegación adaptativa, controles táctiles y grillas flexibles pensadas para consultar horarios y posiciones cómodamente desde el celular.
+
+---
+
+## ⚠️ Aviso Legal
+
+**F1 Hub** es un proyecto personal e independiente desarrollado con fines demostrativos y de portfolio. No está afiliado, patrocinado ni respaldado por Formula 1, la FIA ni ninguna de sus escuderías. Todas las marcas, nombres y referencias pertenecen a sus respectivos propietarios.
